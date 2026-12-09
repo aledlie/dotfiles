@@ -77,48 +77,48 @@ _dotfiles_hoist_path() {
 _dotfiles_hoist_path
 
 # ---------- interactive/login only ----------
-if [ -n "$_dotfiles_full" ]; then
-  # _dotfiles_cache NAME SRC... -- CMD...: cache CMD's output as
-  # $DOTFILES_CACHE_DIR/NAME, rebuilt when missing or older than any SRC. Atomic
-  # write; callers source it at top level (zsh scopes typeset to functions).
-  # Left defined for zshrc/bashrc, which unset it.
-  _dotfiles_cache() {
-    local cache="$DOTFILES_CACHE_DIR/$1" stale=; shift
-    [ -s "$cache" ] || stale=1
-    while [ $# -gt 0 ] && [ "$1" != -- ]; do
-      [ "$1" -nt "$cache" ] && stale=1
-      shift
-    done
+# Scripts stop here: PATH, exports and Doppler helpers only.
+[ -n "$_dotfiles_full" ] || { unset _dotfiles_full; return 0; }
+unset _dotfiles_full
+
+# _dotfiles_cache NAME SRC... -- CMD...: cache CMD's output as
+# $DOTFILES_CACHE_DIR/NAME, rebuilt when missing or older than any SRC. Atomic
+# write; callers source it at top level (zsh scopes typeset to functions).
+# Left defined for zshrc/bashrc, which unset it.
+_dotfiles_cache() {
+  local cache="$DOTFILES_CACHE_DIR/$1" stale=; shift
+  [ -s "$cache" ] || stale=1
+  while [ $# -gt 0 ] && [ "$1" != -- ]; do
+    [ "$1" -nt "$cache" ] && stale=1
     shift
-    [ -n "$stale" ] || return 0
-    "$@" > "$cache.$$" && mv -f "$cache.$$" "$cache" || { rm -f "$cache.$$"; return 1; }
-  }
+  done
+  shift
+  [ -n "$stale" ] || return 0
+  "$@" > "$cache.$$" && mv -f "$cache.$$" "$cache" || { rm -f "$cache.$$"; return 1; }
+}
 
-  [ -f "$SHELL_DIR/functions.sh" ] && . "$SHELL_DIR/functions.sh"
-  [ -f "$SHELL_DIR/aliases.sh" ] && . "$SHELL_DIR/aliases.sh"
+[ -f "$SHELL_DIR/functions.sh" ] && . "$SHELL_DIR/functions.sh"
+[ -f "$SHELL_DIR/aliases.sh" ] && . "$SHELL_DIR/aliases.sh"
 
-  if [ -f "$DOTFILES_DIR/git/git-prompt.sh" ]; then
-    . "$DOTFILES_DIR/git/git-prompt.sh"
-    # shellcheck disable=SC2034  # read by __git_ps1
-    GIT_PS1_SHOWDIRTYSTATE=1 GIT_PS1_SHOWSTASHSTATE=1 \
-      GIT_PS1_SHOWUNTRACKEDFILES=1 GIT_PS1_SHOWUPSTREAM="auto"
-  fi
-
-  _dircolors_bin="$(command -v dircolors || command -v gdircolors || true)"
-  if [ -n "$_dircolors_bin" ] && [ -f "$SHELL_DIR/dircolors" ] &&
-     _dotfiles_cache dircolors.sh "$SHELL_DIR/dircolors" -- "$_dircolors_bin" "$SHELL_DIR/dircolors"; then
-    . "$DOTFILES_CACHE_DIR/dircolors.sh"
-  fi
-  unset _dircolors_bin
-
-  # Cached direnv hook (saves ~7ms).
-  _direnv_shell="${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}"
-  _direnv_bin="$(command -v direnv || true)"
-  if [ -n "$_direnv_bin" ] &&
-     _dotfiles_cache "direnv-hook.$_direnv_shell.sh" "$_direnv_bin" -- direnv hook "$_direnv_shell"; then
-    . "$DOTFILES_CACHE_DIR/direnv-hook.$_direnv_shell.sh"
-  fi
-  unset _direnv_shell _direnv_bin
+if [ -f "$DOTFILES_DIR/git/git-prompt.sh" ]; then
+  . "$DOTFILES_DIR/git/git-prompt.sh"
+  # shellcheck disable=SC2034  # read by __git_ps1
+  GIT_PS1_SHOWDIRTYSTATE=1 GIT_PS1_SHOWSTASHSTATE=1 \
+    GIT_PS1_SHOWUNTRACKEDFILES=1 GIT_PS1_SHOWUPSTREAM="auto"
 fi
 
-unset _dotfiles_full
+_dircolors_bin="$(command -v dircolors || command -v gdircolors || true)"
+if [ -n "$_dircolors_bin" ] && [ -f "$SHELL_DIR/dircolors" ] &&
+   _dotfiles_cache dircolors.sh "$SHELL_DIR/dircolors" -- "$_dircolors_bin" "$SHELL_DIR/dircolors"; then
+  . "$DOTFILES_CACHE_DIR/dircolors.sh"
+fi
+unset _dircolors_bin
+
+# Cached direnv hook (saves ~7ms).
+_direnv_shell="${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}"
+_direnv_bin="$(command -v direnv || true)"
+if [ -n "$_direnv_bin" ] &&
+   _dotfiles_cache "direnv-hook.$_direnv_shell.sh" "$_direnv_bin" -- direnv hook "$_direnv_shell"; then
+  . "$DOTFILES_CACHE_DIR/direnv-hook.$_direnv_shell.sh"
+fi
+unset _direnv_shell _direnv_bin
