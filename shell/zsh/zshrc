@@ -149,4 +149,4 @@ unfunction _zsh_cached_init
 (( $+commands[fnm] )) && eval "$(fnm env --use-on-cd --shell zsh)"
 
 # sentry
-fpath=("/Users/alyshialedlie/.local/share/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi
+fpath=("$HOME/.local/share/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi
