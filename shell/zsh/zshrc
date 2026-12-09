@@ -85,16 +85,14 @@ export META_EVAL_SAMPLE_RATE="${META_EVAL_SAMPLE_RATE:-1}"
 # occurrence — so this both dedupes and preserves priority. It is a safety net,
 # not the mechanism: _path_prepend still removes before prepending, because
 # common.sh is shared with bash, which has no equivalent. Applies to everything
-# added after this point too, including pyenv init and direnv below.
+# added after this point too, including mise activate below.
 typeset -U path
 
 # PATH repair moved to zsh/zprofile — path_helper only runs for login shells, so
 # that is where the damage happens and the first place that can undo it.
 #
-# The pyenv re-hoist that used to sit here went with it, and is not replaced:
-# _dotfiles_hoist_path already puts $PYENV_ROOT/shims at the front, which was the
-# only thing that block achieved. `pyenv init` itself still runs once at zshenv
-# time via common.sh, so the pyenv shell function and PYENV_SHELL are unaffected.
+# The python-shims re-hoist that used to sit here went with it, and is not
+# replaced: _dotfiles_hoist_path already puts the mise shims at the front.
 
 # No direnv hook here: common.sh already installs it for whichever shell is
 # running. direnv guards against double registration, so the second eval only
@@ -103,7 +101,7 @@ typeset -U path
 
 # ---------- interactive tool hooks ----------
 # zoxide and fzf print init code that only changes when the tool does, so it is
-# cached like pyenv/direnv in common.sh: regenerated when the binary or this file
+# cached like direnv in common.sh: regenerated when the binary or this file
 # is newer than the cache. Written to a temp file first so a failed run never
 # leaves a truncated cache behind. ${commands[...]} resolves only real
 # executables — `command -v` would also match a same-named function or alias.
@@ -123,7 +121,8 @@ unfunction _zsh_cached_init
 
 # mise and fnm are NOT cached: `mise activate` bakes the current $PATH into its
 # output as a literal, and `fnm env` names a per-shell multishell dir. Each runs
-# once per interactive shell (~5-10ms).
+# once per interactive shell (~5-10ms). Here rather than in common.sh so it runs
+# after zprofile's PATH repair, which would otherwise put the shims back in front.
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
 (( $+commands[fnm] )) && eval "$(fnm env --use-on-cd --shell zsh)"
 

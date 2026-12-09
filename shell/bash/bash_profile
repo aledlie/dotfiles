@@ -1,7 +1,7 @@
 # Bash profile
 
 # Homebrew is no longer hoisted here. common.sh does it, from _dotfiles_hoist_path
-# at the top of the file — ahead of the same tool detection (pyenv, direnv,
+# at the top of the file — ahead of the same tool detection (direnv,
 # doppler, dircolors) this block used to run before, and shared with zsh instead
 # of being implemented once per shell.
 

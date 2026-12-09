@@ -19,7 +19,7 @@ make test-suite   # Run tests/test-*.sh
 ```
 symlinks.conf        # Manifest: repo source → $HOME target (shared by install.sh + Makefile)
 shell/zsh/zshenv     # Entry point for zsh — resolves DOTFILES_DIR via :A symlink trick
-shell/zsh/zshrc      # Interactive zsh — sources prompt.zsh, completions, pyenv cache
+shell/zsh/zshrc      # Interactive zsh — sources prompt.zsh, completions, mise activate
 shell/bash/bashrc    # Entry point for bash — sets DOTFILES_DIR, sources common.sh
 shell/common.sh      # Platform detection, sources otel.sh, PATH, tool init, sources doppler+functions
 shell/otel.sh        # OTEL exporter env (sourced from common.sh, not symlinked)
@@ -60,7 +60,7 @@ startup, and runtime secret access. Conventions that follow from it are below.
 - Never `export` a secret from zshrc: every child process would inherit it. Scope it
   to the tool with `with_secrets VAR -- cmd`, or a wrapper like `claude()` in zshrc.
 - Generated caches live outside the repo in `$DOTFILES_CACHE_DIR`
-  (`~/.cache/dotfiles`): `dircolors.sh`, `pyenv-init.*.sh`, tput colors. Regenerated
+  (`~/.cache/dotfiles`): `dircolors.sh`, `direnv-hook.*.sh`, tput colors. Regenerated
   when the source file is newer — stale-cache bugs look like stale shell config.
 - `vim/plugin/` is gitignored and managed solely by vim-plug (`plug#begin` points at it).
   A fresh clone has no plugins until `:PlugInstall`.

@@ -63,8 +63,12 @@ if [ "$PLATFORM" = "macos" ]; then
   _check "PATH contains homebrew" 'echo "$PATH" | grep -qF "/opt/homebrew"'
 fi
 
-# Python/pyenv
-_check "PYENV_ROOT is set" '[ -n "$PYENV_ROOT" ]'
+# mise shims on PATH in every shell (when mise is installed)
+_mise_shims="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+if [ -d "$_mise_shims" ]; then
+  _check "PATH contains mise shims" 'case ":$PATH:" in *":$_mise_shims:"*) true ;; *) false ;; esac'
+  _check "mise shims precede homebrew" '[ "${PATH%%"$_mise_shims"*}" != "$PATH" ] && case "${PATH%%"$_mise_shims"*}" in *homebrew*) false ;; *) true ;; esac'
+fi
 
 # pipx default python (review 2026-12-08, item 3): set only to a real interpreter
 _check "PIPX_DEFAULT_PYTHON unset or executable" '[ -z "${PIPX_DEFAULT_PYTHON:-}" ] || [ -x "$PIPX_DEFAULT_PYTHON" ]'

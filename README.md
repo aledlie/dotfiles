@@ -61,10 +61,10 @@ not linked; the shell sources them directly from the repo.
 ### Shell startup
 
 - Login and interactive shells get everything: aliases, functions, prompt, and
-  hooks for pyenv, chruby, direnv, zoxide and fzf. Non-interactive shells such as
-  scripts and `zsh -c` get only PATH, exports and the Doppler helpers, so they start
-  faster.
-- Slow tool output (dircolors, `pyenv init`, the direnv, zoxide and fzf hooks) is
+  hooks for mise, chruby, direnv, zoxide and fzf. Non-interactive shells such as
+  scripts and `zsh -c` get only PATH (mise shims included), exports and the Doppler
+  helpers, so they start faster.
+- Slow tool output (dircolors and the direnv, zoxide and fzf hooks) is
   cached in `~/.cache/dotfiles` and rebuilt when the tool or the file that sets it
   up changes. If the shell config looks stale, delete that directory.
 - The real nvm loads the first time you run `nvm`. Until then, `node` comes from
@@ -108,7 +108,7 @@ to `OBTOOL_API_KEY`). The mappings live in `_DOPPLER_SECRET_ALIASES` in
 - **Recommended (macOS):** Homebrew, vim, tmux
 - **Optional:** each one is used if it is installed and skipped if not
   - Doppler CLI and `jq` for secrets. The bash helpers also need bash 4 or later.
-  - pyenv, nvm, chruby, direnv, zoxide, fzf (0.48 or later)
+  - mise (Python and other language runtimes), nvm, chruby, direnv, zoxide, fzf (0.48 or later)
   - GNU coreutils, for colored `ls` on macOS
 
 ## More
