@@ -58,8 +58,6 @@ unset _STAMP _STAMP_MTIME _SYNC_SCRIPT
 [[ -f "$HOME/.dart-cli-completion/zsh-config.zsh" ]] && builtin source "$HOME/.dart-cli-completion/zsh-config.zsh" || true
 ## [/Completion]
 
-[ -f ~/.fzf.zsh ] && builtin source ~/.fzf.zsh
-
 # Load zsh prompt customization (from the repo, matching bashrc)
 [[ -f "$SHELL_DIR/zsh/prompt.zsh" ]] && source "$SHELL_DIR/zsh/prompt.zsh"
 
@@ -123,6 +121,32 @@ typeset -U path
 # running. direnv guards against double registration, so the second eval only
 # ever cost an extra subprocess per shell start — but it read as though one of
 # the two were load-bearing.
+
+# ---------- interactive tool hooks ----------
+# zoxide and fzf print init code that only changes when the tool does, so it is
+# cached like pyenv/direnv in common.sh: regenerated when the binary or this file
+# is newer than the cache. Written to a temp file first so a failed run never
+# leaves a truncated cache behind. ${commands[...]} resolves only real
+# executables — `command -v` would also match a same-named function or alias.
+_zsh_cached_init() {
+  local name=$1 bin=${commands[$2]}
+  shift
+  [[ -n $bin ]] || return 0
+  local cache="$DOTFILES_CACHE_DIR/$name-init.zsh"
+  if [[ ! -s $cache || $bin -nt $cache || $SHELL_DIR/zsh/zshrc -nt $cache ]]; then
+    "$@" >| "$cache.$$" && mv -f "$cache.$$" "$cache" || { rm -f "$cache.$$"; return 0; }
+  fi
+  source "$cache"
+}
+_zsh_cached_init zoxide zoxide init zsh   # `z <dir>` / `zi` — frecency cd
+_zsh_cached_init fzf fzf --zsh            # Ctrl-R history, Ctrl-T files, Alt-C cd (needs fzf >= 0.48)
+unfunction _zsh_cached_init
+
+# mise and fnm are NOT cached: `mise activate` bakes the current $PATH into its
+# output as a literal, and `fnm env` names a per-shell multishell dir. Each runs
+# once per interactive shell (~5-10ms).
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
+(( $+commands[fnm] )) && eval "$(fnm env --use-on-cd --shell zsh)"
 
 # sentry
 fpath=("/Users/alyshialedlie/.local/share/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi

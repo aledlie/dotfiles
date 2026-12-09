@@ -87,6 +87,7 @@ export SENTRY_DISPLAY_NAME="integrity"
 export SENTRY_ORG_SLUG="integrity-jq"
 
 # ---------- shell quality-of-life ----------
+export LANG="${LANG:-en_US.UTF-8}"
 export EDITOR="${EDITOR:-vim}"
 export VISUAL="${VISUAL:-$EDITOR}"
 export HISTSIZE=50000
