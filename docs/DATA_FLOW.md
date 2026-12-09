@@ -139,7 +139,7 @@ Terminal starts → exec zsh
   │  ├─ Source $SHELL_DIR/zsh/prompt.zsh (custom prompt with git info; from repo)
   │  ├─ Define claude() wrapper: GITHUB_PERSONAL_ACCESS_TOKEN for that process only
   │  ├─ typeset -U path (dedupe PATH)
-  │  ├─ zoxide / fzf init (cached), mise activate, fnm env
+  │  ├─ zoxide / fzf init (cached), mise activate
   │  └─ Add ~/.local/share/zsh/site-functions to fpath (sentry completion)
   │
   └─ Shell ready
