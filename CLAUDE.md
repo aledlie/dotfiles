@@ -67,6 +67,8 @@ startup, and runtime secret access. Conventions that follow from it are below.
 - Generated caches live outside the repo in `$DOTFILES_CACHE_DIR`
   (`~/.cache/dotfiles`): `dircolors.sh`, `direnv-hook.*.sh`, tput colors. Regenerated
   when the source file is newer — stale-cache bugs look like stale shell config.
+  `doppler-projects.txt` (the `DOPPLER_PROJECT_*` list) lives there too, but is
+  refreshed in the background when over an hour old.
 - `vim/plugin/` is gitignored and managed solely by vim-plug (`plug#begin` points at it).
   A fresh clone has no plugins until `:PlugInstall`.
 

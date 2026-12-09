@@ -69,8 +69,8 @@ if command -v doppler >/dev/null 2>&1; then
   if ! command -v jq >/dev/null 2>&1; then
     printf 'doppler-secrets.sh: warning: doppler found but jq missing; project variables unavailable\n' >&2
   else
-    _doppler_cache="$HOME/.cache/doppler-projects.txt"
-    [ -d "${_doppler_cache%/*}" ] || mkdir -p "${_doppler_cache%/*}" 2>/dev/null
+    # common.sh sets and creates DOTFILES_CACHE_DIR before sourcing this file.
+    _doppler_cache="$DOTFILES_CACHE_DIR/doppler-projects.txt"
     _cache_time=0
 
     if [ -f "$_doppler_cache" ]; then
