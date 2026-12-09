@@ -17,11 +17,13 @@ DOTFILES := $(shell awk 'NF && $$1 !~ /^\#/ {print $$2}' $(DOTFILES_DIR)/symlink
 # Default target
 help:
 	@echo "Available targets:"
-	@echo "  install  - Install dotfiles (create symlinks)"
-	@echo "  backup   - Backup existing dotfiles"
-	@echo "  clean    - Remove symlinks (restore from backup)"
-	@echo "  test     - Test shell configurations"
-	@echo "  help     - Show this help message"
+	@echo "  install      - Install dotfiles (create symlinks)"
+	@echo "  backup       - Backup existing dotfiles"
+	@echo "  clean        - Remove symlinks (restore from backup)"
+	@echo "  test         - Run syntax checks + test suite"
+	@echo "  test-syntax  - Syntax-check shell files (bash -n / zsh -n)"
+	@echo "  test-suite   - Run tests/test-*.sh"
+	@echo "  help         - Show this help message"
 
 # Install dotfiles
 install:
