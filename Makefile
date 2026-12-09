@@ -112,8 +112,10 @@ test-suite:
 	@if ! ls tests/test-*.sh >/dev/null 2>&1; then \
 		echo "  No test files found in tests/"; exit 0; \
 	fi; \
+	failed=""; \
 	for t in tests/test-*.sh; do \
 		echo "--- Running $$t ---"; \
-		bash "$$t" || exit 1; \
+		bash "$$t" || failed="$$failed $$t"; \
 		echo ""; \
-	done
+	done; \
+	if [ -n "$$failed" ]; then echo "Failed test files:$$failed"; exit 1; fi

@@ -51,8 +51,12 @@ _check "HISTSIZE is set" '[ -n "$HISTSIZE" ]'
 _check "HISTFILESIZE is set" '[ -n "$HISTFILESIZE" ]'
 
 # PATH entries
-_check "PATH contains .local/bin" 'echo "$PATH" | grep -qF ".local/bin"'
-_check "PATH contains pub-cache/bin" 'echo "$PATH" | grep -qF ".pub-cache/bin"'
+# _path_prepend skips directories that don't exist, so only assert the entries
+# this machine actually has — a missing toolchain is not a PATH bug.
+for _d in "$HOME/.local/bin" "$HOME/.pub-cache/bin" "$HOME/.cargo/bin" "$GOPATH/bin"; do
+  [ -d "$_d" ] || continue
+  _check "PATH contains $_d" 'case ":$PATH:" in *":$_d:"*) true ;; *) false ;; esac'
+done
 
 # Homebrew (macOS)
 if [ "$PLATFORM" = "macos" ]; then
