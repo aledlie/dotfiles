@@ -59,6 +59,8 @@ _check "PATH helper still defined"    "typeset -f _dotfiles_hoist_path"
 _check "OTEL exports still set"       "[ \"\$OTEL_EXPORTER_OTLP_PROTOCOL\" = http/protobuf ]"
 _check "OTEL_DEBUG not exported"      "[ -z \"\${OTEL_DEBUG+set}\" ]"
 _check "load-mode flag not leaked"    "[ -z \"\${_dotfiles_full+set}\" ]"
+_check "no Doppler project refresh"   "[ -z \"\${_DOPPLER_CACHE_CHECKED+set}\" ]"
+_check "no claude wrapper in scripts" "[[ \$(whence -w claude) != *function* ]]"
 '
   [[ "$OSTYPE" == darwin* ]] && lean_zsh+='_check "PATH has Homebrew in scripts" "[[ :\$PATH: == *:/opt/homebrew/bin:* ]]"
 '
@@ -74,6 +76,17 @@ _check "mkcd function in login shells" "typeset -f mkcd"
   echo "--- zsh -l -c (login) ---"
   tally "zsh login" env -u DOTFILES_DIR -u SHELL_DIR -u DOTFILES_FULL_INIT \
     ZDOTDIR="$zdot" zsh -l -c "$full_zsh"
+  # Re-sourcing zshrc must not lose the helpers it calls.
+  ln -s "$DOTFILES_DIR/shell/zsh/zshrc" "$zdot/.zshrc"
+  resource_zsh="$CHECK_FN"'
+_err=$(source "$ZDOTDIR/.zshrc" 2>&1 >/dev/null)
+_check "re-sourcing zshrc: no command-not-found" "[[ \$_err != *\"command not found\"* ]]"
+_check "_dotfiles_cache still defined" "typeset -f _dotfiles_cache"
+'
+  echo ""
+  echo "--- zsh -i, zshrc sourced twice ---"
+  tally "zsh re-source" env -u DOTFILES_DIR -u SHELL_DIR -u DOTFILES_FULL_INIT \
+    ZDOTDIR="$zdot" zsh -i -c "$resource_zsh" </dev/null
   rm -rf "$zdot"
 else
   echo "  SKIP: zsh not found"

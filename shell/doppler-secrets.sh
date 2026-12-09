@@ -71,13 +71,11 @@ if command -v doppler >/dev/null 2>&1; then
   else
     # common.sh sets and creates DOTFILES_CACHE_DIR before sourcing this file.
     _doppler_cache="$DOTFILES_CACHE_DIR/doppler-projects.txt"
-    _cache_time=0
 
     if [ -f "$_doppler_cache" ]; then
       while IFS= read -r _assignment; do
-        # First line records the refresh epoch, so the TTL check needs no stat.
         case "$_assignment" in
-          '#refreshed='*) _cache_time=${_assignment#*=}; continue ;;
+          '#refreshed='*) continue ;;
         esac
         # Only accept well-formed DOPPLER_PROJECT_* rows — the cache file is
         # ordinary user-writable state; never export arbitrary NAME=VALUE
@@ -92,36 +90,46 @@ if command -v doppler >/dev/null 2>&1; then
       done < "$_doppler_cache"
     fi
 
-    # Refresh cache in background (only if >1h old or missing), once per shell.
-    if [ -z "${_DOPPLER_CACHE_CHECKED:-}" ]; then
-      _DOPPLER_CACHE_CHECKED=1
-      if _dotfiles_expired "$_cache_time" "$_DOPPLER_CACHE_TTL_SECONDS"; then
-        # Background refresh; suppress job-control notifications.
-        # `& disown` backgrounds + disowns in both bash and zsh. zsh's `&|`
-        # would do the same in one token, but it's a *parse-time* syntax error
-        # in bash — and bash sources this file, so a runtime ZSH_VERSION guard
-        # can't shield it. disown's stderr is redirected in case the shell
-        # lacks the builtin.
-        (
-          _new_cache=$(doppler projects --json 2>/dev/null | jq -r '.[] | "DOPPLER_PROJECT_\(.name | gsub("-";"_") | ascii_upcase)=\(.name)"')
-          if [ -n "$_new_cache" ]; then
-            # Write-then-rename: a plain `>` truncates in place, so a shell
-            # starting mid-write could read a partial project list and keep it
-            # for the rest of its session. rename(2) is atomic within a dir.
-            _tmp_cache="$_doppler_cache.$$"
-            if printf '#refreshed=%s\n%s\n' "${EPOCHSECONDS:-$(date +%s)}" "$_new_cache" > "$_tmp_cache" 2>/dev/null; then
-              mv -f "$_tmp_cache" "$_doppler_cache" 2>/dev/null
-            fi
-            rm -f "$_tmp_cache" 2>/dev/null
-          fi
-        ) &
-        disown 2>/dev/null || true
-      fi
-    fi
-
-    unset _assignment _doppler_cache _cache_time _new_cache
+    unset _assignment _doppler_cache
   fi
 fi
+
+# Refresh the DOPPLER_PROJECT_* list in the background when it is over an hour
+# old or missing, at most once per shell. A network call, so common.sh runs it
+# in interactive/login shells only: scripts read the cached list as it is.
+_doppler_refresh_projects() {
+  [ -z "${_DOPPLER_CACHE_CHECKED:-}" ] || return 0
+  _DOPPLER_CACHE_CHECKED=1
+  command -v doppler >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
+  _doppler_cache="$DOTFILES_CACHE_DIR/doppler-projects.txt"
+  # First line records the refresh epoch, so the TTL check needs no stat.
+  _cache_time=0
+  [ -r "$_doppler_cache" ] && IFS= read -r _cache_time < "$_doppler_cache"
+  case "$_cache_time" in '#refreshed='*) _cache_time=${_cache_time#*=} ;; *) _cache_time=0 ;; esac
+  if _dotfiles_expired "$_cache_time" "$_DOPPLER_CACHE_TTL_SECONDS"; then
+    # Background refresh; suppress job-control notifications.
+    # `& disown` backgrounds + disowns in both bash and zsh. zsh's `&|`
+    # would do the same in one token, but it's a *parse-time* syntax error
+    # in bash — and bash sources this file, so a runtime ZSH_VERSION guard
+    # can't shield it. disown's stderr is redirected in case the shell
+    # lacks the builtin.
+    (
+      _new_cache=$(doppler projects --json 2>/dev/null | jq -r '.[] | "DOPPLER_PROJECT_\(.name | gsub("-";"_") | ascii_upcase)=\(.name)"')
+      if [ -n "$_new_cache" ]; then
+        # Write-then-rename: a plain `>` truncates in place, so a shell
+        # starting mid-write could read a partial project list and keep it
+        # for the rest of its session. rename(2) is atomic within a dir.
+        _tmp_cache="$_doppler_cache.$$"
+        if printf '#refreshed=%s\n%s\n' "${EPOCHSECONDS:-$(date +%s)}" "$_new_cache" > "$_tmp_cache" 2>/dev/null; then
+          mv -f "$_tmp_cache" "$_doppler_cache" 2>/dev/null
+        fi
+        rm -f "$_tmp_cache" 2>/dev/null
+      fi
+    ) &
+    disown 2>/dev/null || true
+  fi
+  unset _doppler_cache _cache_time
+}
 
 # Set defaults (these reference dynamically populated DOPPLER_PROJECT_* variables)
 DEFAULT_PROJECT="${DOPPLER_PROJECT_INTEGRITY_STUDIO:-integrity-studio}"

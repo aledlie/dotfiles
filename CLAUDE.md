@@ -23,7 +23,8 @@ shell/zsh/zshenv     # Entry point for zsh — resolves DOTFILES_DIR via :A syml
 shell/zsh/zshrc      # Interactive zsh — sources prompt.zsh, completions, mise activate
 shell/bash/bashrc    # Entry point for bash — sets DOTFILES_DIR, sources common.sh
 shell/common.sh      # Load mode, local.sh, aliases/doppler/otel/functions, platform, PATH, tool hooks
-shell/otel.sh        # OTEL exporter env (sourced from common.sh, not symlinked)
+shell/otel.sh        # OTEL defaults; OTEL_EXPORTER_OTLP_* set but NOT exported (sourced from common.sh)
+shell/claude.sh      # claude() wrapper (bash+zsh): token, OTEL_EXPORTER_*, META_EVAL_* for claude only
 shell/aliases.sh     # All shell aliases
 shell/functions.sh   # All shell functions
 shell/doppler-secrets.{sh,zsh}  # Secrets via Doppler (sourced from common.sh)
@@ -63,7 +64,11 @@ startup, and runtime secret access. Conventions that follow from it are below.
   `shell/zsh/doppler-secrets.zsh`; bash gets only the cache/getter helpers from
   `shell/doppler-secrets.sh`.
 - Never `export` a secret from zshrc: every child process would inherit it. Scope it
-  to the tool with `with_secrets VAR -- cmd`, or a wrapper like `claude()` in zshrc.
+  to the tool with `with_secrets VAR -- cmd`, or a wrapper like `claude()` in shell/claude.sh.
+  The same goes for env that other programs also read (OTEL_EXPORTER_OTLP_*).
+- Nothing outside common.sh's interactive section may start a background job or touch the
+  network: zshenv runs it for every zsh script. Hourly refreshes are called from there.
+- `_dotfiles_cache` and `_dotfiles_expired` stay defined after startup, so `source ~/.zshrc` works.
 - Generated caches live outside the repo in `$DOTFILES_CACHE_DIR`
   (`~/.cache/dotfiles`): `dircolors.sh`, `direnv-hook.*.sh`, tput colors. Regenerated
   when the source file is newer — stale-cache bugs look like stale shell config.

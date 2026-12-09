@@ -92,7 +92,8 @@ shell/
   common.sh          Shared bash/zsh setup: platform detection, PATH, exports, tool hooks
   aliases.sh         Aliases
   functions.sh       Shell functions
-  otel.sh            OpenTelemetry exporter environment
+  otel.sh            OpenTelemetry defaults (exporter vars unexported; see claude.sh)
+  claude.sh          claude() wrapper: passes the Claude-only env to that process alone
   doppler-secrets.sh Doppler cache and readers (bash + zsh)
   dircolors          LS_COLORS source
   bash/              bashrc, bash_profile, prompt.bash

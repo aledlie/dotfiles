@@ -71,6 +71,10 @@ _check "OTEL_EXPORTER_OTLP_COMPRESSION set" '[ "$OTEL_EXPORTER_OTLP_COMPRESSION"
 # Guard, not export: a global OTEL_SERVICE_NAME hands the file shipper's
 # identity to every process and corrupts shipper-stall detection (2026-08-13).
 _check "OTEL_SERVICE_NAME not exported" '[ -z "$OTEL_SERVICE_NAME" ]'
+# Standard OTLP names reach every OpenTelemetry SDK: set for claude() only.
+_check "OTEL_EXPORTER_OTLP_* not exported" '! env | grep -q "^OTEL_EXPORTER_OTLP_"'
+_check "META_EVAL_* not exported" '! env | grep -q "^META_EVAL_"'
+_check "claude wrapper defined" 'command -v claude | grep -qv /'
 
 # --- Sentry static exports ---
 _check "SENTRY_DISPLAY_NAME set" '[ "$SENTRY_DISPLAY_NAME" = "integrity" ]'
@@ -85,7 +89,12 @@ fi
 SCRIPT
 
   local output total=0
-  output=$(ALIAS_CHECK="$alias_check_cmd" run_timeout "$TIMEOUT" "$sh" "$tmpfile" </dev/null 2>/dev/null) || true
+  # Drop any inherited Claude-only vars, so the not-exported checks test this config.
+  output=$(ALIAS_CHECK="$alias_check_cmd" run_timeout "$TIMEOUT" env \
+    -u META_EVAL_JUDGE_MODELS -u META_EVAL_SAMPLE_RATE \
+    -u OTEL_EXPORTER_OTLP_PROTOCOL -u OTEL_EXPORTER_OTLP_COMPRESSION \
+    -u OTEL_EXPORTER_OTLP_TIMEOUT -u OTEL_EXPORTER_OTLP_ENDPOINT \
+    "$sh" "$tmpfile" </dev/null 2>/dev/null) || true
   rm -f "$tmpfile"
 
   while IFS= read -r line; do

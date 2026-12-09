@@ -74,9 +74,10 @@ _dotfiles_hoist_path() {
 _dotfiles_hoist_path
 
 # _dotfiles_expired EPOCH TTL: true when EPOCH (seconds; non-numeric counts as 0,
-# i.e. never refreshed) is more than TTL seconds ago. Used by the hourly checks in
-# doppler-secrets.sh and otel.sh; $EPOCHSECONDS (zshenv loads it) avoids a `date`
-# fork where the shell has it.
+# i.e. never refreshed) is more than TTL seconds ago. Used by the hourly
+# refreshes below; $EPOCHSECONDS (zshenv loads it) avoids a `date` fork where
+# the shell has it. Left defined, like _dotfiles_cache: a re-sourced rc file
+# must still find it.
 _dotfiles_expired() {
   case $1 in ''|*[!0-9]*) set -- 0 "$2" ;; esac
   [ $(( ${EPOCHSECONDS:-$(date +%s)} - $1 )) -gt "$2" ]
@@ -85,17 +86,18 @@ _dotfiles_expired() {
 # After the hoist: doppler-secrets.sh looks up doppler and jq on PATH.
 [ -f "$SHELL_DIR/doppler-secrets.sh" ] && . "$SHELL_DIR/doppler-secrets.sh"
 [ -f "$SHELL_DIR/otel.sh" ] && . "$SHELL_DIR/otel.sh"
-unset -f _dotfiles_expired
 
 # ---------- interactive/login only ----------
-# Scripts stop here: PATH, exports and Doppler helpers only.
+# Scripts stop here: PATH, exports and Doppler helpers only. Nothing above
+# starts a process in the background or touches the network.
 [ -n "$_dotfiles_full" ] || { unset _dotfiles_full; return 0; }
 unset _dotfiles_full
 
 # _dotfiles_cache NAME SRC... -- CMD...: cache CMD's output as
 # $DOTFILES_CACHE_DIR/NAME, rebuilt when missing or older than any SRC. Atomic
 # write; callers source it at top level (zsh scopes typeset to functions).
-# Left defined for zshrc/bashrc, which unset it.
+# Left defined: zshrc and bashrc call it, and `source ~/.zshrc` re-runs zshrc
+# without re-running this file.
 _dotfiles_cache() {
   local cache="$DOTFILES_CACHE_DIR/$1" stale=; shift
   [ -s "$cache" ] || stale=1
@@ -133,3 +135,13 @@ if [ -n "$_direnv_bin" ] &&
   . "$DOTFILES_CACHE_DIR/direnv-hook.$_direnv_shell.sh"
 fi
 unset _direnv_shell _direnv_bin
+
+[ -f "$SHELL_DIR/claude.sh" ] && . "$SHELL_DIR/claude.sh"
+
+# Hourly background refreshes (network): never in scripts. Guarded like the
+# `[ -f ]` sources above, so a missing file costs no startup error; `if`, not
+# `&&`, so a missing one leaves this file's exit status 0.
+if command -v _doppler_refresh_projects >/dev/null 2>&1; then _doppler_refresh_projects; fi
+case $- in
+  *i*) if command -v _otel_sync_obtool_key >/dev/null 2>&1; then _otel_sync_obtool_key; fi ;;
+esac

@@ -28,11 +28,12 @@ new shell
    │     │
    │     └─ source common.sh                # shared setup
    │           local.sh → platform → Sentry env → cache dir → PATH →
-   │           doppler-secrets → OTEL → [full] functions, aliases, tool init (direnv)
+   │           doppler-secrets → OTEL → [full] functions, aliases, tool init (direnv),
+   │           claude() wrapper, background refreshes
    │
    └─ zsh only: zprofile (login) + zshrc (interactive)
          zprofile: re-hoist PATH after macOS path_helper
-         zshrc: completion, history, prompt; claude() wrapper (GitHub token, claude only)
+         zshrc: completion, history, prompt, zoxide/fzf, mise
 ```
 
 ### Secret access (runtime)
@@ -118,15 +119,18 @@ Terminal starts → exec zsh
   │     │    Homebrew (`brew shellenv` from /opt/homebrew, /usr/local or
   │     │    Linuxbrew, first found; shared by bash and zsh), mise shims
   │     ├─ Source doppler-secrets.sh (after the hoist, so doppler and jq are
-  │     │    found) → exports Doppler project names and defines helpers;
-  │     │    secrets are fetched lazily on first read
-  │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
-  │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
-  │     │    the OBTOOL API key at most once an hour
+  │     │    found) → exports Doppler project names from the cached list and
+  │     │    defines helpers; secrets are fetched lazily on first read
+  │     ├─ Source otel.sh → export OTEL_CONFIG_DIR + OBTOOL_API_URL; set (not
+  │     │    export) the OTEL_EXPORTER_OTLP_* defaults, which only claude() passes on
   │     ├─ [full] Source functions.sh, aliases.sh
   │     ├─ [full] Source git-prompt.sh with git settings
   │     ├─ [full] Setup ls colors and load dircolors (cached)
-  │     └─ [full] Setup direnv hook (cached)
+  │     ├─ [full] Setup direnv hook (cached)
+  │     ├─ [full] Source claude.sh → claude() wrapper: GitHub token, OTEL_EXPORTER_OTLP_*
+  │     │    and META_EVAL_* exported to that one process only
+  │     └─ [full] Background refreshes, at most hourly: Doppler project list;
+  │          OBTOOL API key sync (interactive only). Scripts never start them
   │
   ├─ .zprofile (login shells only)
   │  └─ _dotfiles_hoist_path again: /etc/zprofile's path_helper has just pushed
@@ -138,7 +142,6 @@ Terminal starts → exec zsh
   │  ├─ Setup completions (compinit; full audit at most once per 24h)
   │  ├─ Source dart-cli-completion
   │  ├─ Source $SHELL_DIR/zsh/prompt.zsh (custom prompt with git info; from repo)
-  │  ├─ Define claude() wrapper: GITHUB_PERSONAL_ACCESS_TOKEN for that process only
   │  ├─ typeset -U path (dedupe PATH)
   │  ├─ zoxide / fzf init (cached), mise activate
   │  └─ Add ~/.local/share/zsh/site-functions to fpath (sentry completion)

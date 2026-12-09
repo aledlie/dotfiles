@@ -59,31 +59,8 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 # from them, and the detached judge resolves its keys from Doppler
 # (~/.claude/README.md § Hook environment).
 
-# The upstream github MCP plugin reads GITHUB_PERSONAL_ACCESS_TOKEN from the
-# environment of the `claude` that launches it, so give it to `claude` only:
-# Doppler's GITHUB_TOKEN first, then `gh auth token`. Left unset if neither has one.
-claude() {
-  if [[ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ]]; then
-    local _gh_token
-    _doppler_ensure_cache   # in this shell: a fetch inside $(...) would die with it
-    _gh_token="$(secret GITHUB_TOKEN 2>/dev/null)"
-    [[ -n "$_gh_token" ]] || _gh_token="$(gh auth token 2>/dev/null)"
-    if [[ -n "$_gh_token" ]]; then
-      GITHUB_PERSONAL_ACCESS_TOKEN="$_gh_token" command claude "$@"
-      return
-    fi
-  fi
-  command claude "$@"
-}
-
-# AA3 Gate 3b collection: all meta-eval arms from one session population.
-# Same-family arm = the primary judge's model; cross-family arms = grok-4.3
-# (5.1s vs grok-4.6's 18.3s inside a Stop hook) and gpt-5.4-mini (key: Doppler
-# OPEN_AI_KEY, project LLM_MULTI_ARM_JUDGE_KEY). Rate 1 meta-evaluates every
-# judged score (~0.3 explanation_quality records/session vs 0.03 at the 0.1
-# default). Unset both to stop collecting. Read at hook spawn: restart the CLI.
-export META_EVAL_JUDGE_MODELS="${META_EVAL_JUDGE_MODELS:-claude-haiku-4-5-20251001,grok-4.3,gpt-5.4-mini}"
-export META_EVAL_SAMPLE_RATE="${META_EVAL_SAMPLE_RATE:-1}"
+# claude() and its Claude-only settings (GitHub token, OTEL exporter, META_EVAL)
+# live in shell/claude.sh, shared with bash and sourced by common.sh.
 
 # Keep $path unique. zsh ties it to $PATH and, on a duplicate, keeps the FIRST
 # occurrence — so this both dedupes and preserves priority. It is a safety net,
@@ -104,7 +81,8 @@ typeset -U path
 # the two were load-bearing.
 
 # ---------- interactive tool hooks ----------
-# zoxide and fzf init code, cached by common.sh's _dotfiles_cache; also rebuilt
+# zoxide and fzf init code, cached by common.sh's _dotfiles_cache (kept defined,
+# so re-sourcing this file works); also rebuilt
 # when this file changes. ${commands[...]} matches only real executables.
 if [[ -n ${commands[zoxide]} ]] &&
    _dotfiles_cache zoxide-init.zsh $commands[zoxide] $SHELL_DIR/zsh/zshrc -- zoxide init zsh; then
@@ -114,7 +92,6 @@ if [[ -n ${commands[fzf]} ]] &&
    _dotfiles_cache fzf-init.zsh $commands[fzf] $SHELL_DIR/zsh/zshrc -- fzf --zsh; then
   source $DOTFILES_CACHE_DIR/fzf-init.zsh      # Ctrl-R, Ctrl-T, Alt-C (fzf >= 0.48)
 fi
-unfunction _dotfiles_cache
 
 # mise is NOT cached: `mise activate` bakes the current $PATH into its output as
 # a literal. Runs once per interactive shell (~5-10ms). Here rather than in

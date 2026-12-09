@@ -17,7 +17,7 @@ DOTFILES := $(shell awk 'NF && $$1 !~ /^\#/ {print $$2}' $(DOTFILES_DIR)/symlink
 # Bash-parsed files for `make lint` (shellcheck has no zsh support, so the zsh
 # files get only `zsh -n` in test-syntax). git/git-prompt.sh is vendored upstream.
 LINT_FILES := shell/bash/bashrc shell/bash/bash_profile shell/common.sh \
-	shell/functions.sh shell/aliases.sh shell/doppler-secrets.sh shell/otel.sh \
+	shell/functions.sh shell/aliases.sh shell/doppler-secrets.sh shell/otel.sh shell/claude.sh \
 	shell/bash/prompt.bash install.sh $(wildcard tests/*.sh)
 
 # Default target
@@ -104,6 +104,7 @@ test-syntax:
 	bash -n shell/aliases.sh && echo "  ✓ aliases.sh" || { echo "  ✗ aliases.sh"; failed=1; }; \
 	bash -n shell/doppler-secrets.sh && echo "  ✓ doppler-secrets.sh" || { echo "  ✗ doppler-secrets.sh"; failed=1; }; \
 	bash -n shell/otel.sh && echo "  ✓ otel.sh" || { echo "  ✗ otel.sh"; failed=1; }; \
+	bash -n shell/claude.sh && echo "  ✓ claude.sh" || { echo "  ✗ claude.sh"; failed=1; }; \
 	bash -n shell/bash/prompt.bash && echo "  ✓ prompt.bash" || { echo "  ✗ prompt.bash"; failed=1; }; \
 	if command -v zsh >/dev/null 2>&1; then \
 		zsh -n shell/zsh/zshenv && echo "  ✓ zshenv" || { echo "  ✗ zshenv"; failed=1; }; \

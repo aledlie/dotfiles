@@ -52,7 +52,6 @@ if [[ -n "$_fzf_bin" ]] && declare -F _dotfiles_cache >/dev/null &&
   source "$DOTFILES_CACHE_DIR/fzf-init.bash"
 fi
 unset _fzf_bin
-unset -f _dotfiles_cache   # common.sh leaves it for the per-shell rc files
 
 # mise: real tool dirs ahead of the shims common.sh put on PATH, plus per-directory
 # versions on cd. Not cached, for the same reason as in zshrc.

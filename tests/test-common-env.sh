@@ -81,7 +81,8 @@ fi
 
 # doppler-secrets.sh runs after the PATH hoist, so a bare starting PATH still
 # finds doppler and jq when brew/mise provide them (zsh -f: skip ~/.zshenv).
-_dop=$(env PATH=/usr/bin:/bin "$_SH" ${ZSH_VERSION:+-f} -c '. "$DOTFILES_DIR/shell/common.sh"; command -v doppler >/dev/null && command -v jq >/dev/null && echo "${_DOPPLER_CACHE_CHECKED:-unset}"' 2>/dev/null)
+# Full mode: the project refresh that sets the flag runs in interactive shells only.
+_dop=$(env PATH=/usr/bin:/bin DOTFILES_FULL_INIT=1 "$_SH" ${ZSH_VERSION:+-f} -c '. "$DOTFILES_DIR/shell/common.sh"; command -v doppler >/dev/null && command -v jq >/dev/null && echo "${_DOPPLER_CACHE_CHECKED:-unset}"' 2>/dev/null)
 _check "doppler block runs from a bare PATH" '[ -z "$_dop" ] || [ "$_dop" = 1 ]'
 
 # _path_prepend removes every copy, adjacent ones included (review item 24)
