@@ -103,7 +103,8 @@ alias blog='cd "$CODE_DIR/personal-site"'
 alias ast='cd "$CODE_DIR/ast-grep-mcp"'
 
 # handy extras
-alias dp="doppler secrets --project integrity-studio --config dev --" # get doppler value
+# Single-quoted: reads doppler-secrets.sh's defaults when the alias runs.
+alias dp='doppler secrets --project "$DEFAULT_PROJECT" --config "$DEFAULT_CONFIG" --' # get doppler value
 
 ips() {
   ifconfig -a | grep -o 'inet6\? \(addr:\)\?\s\?\(\(\([0-9]\+\.\)\{3\}[0-9]\+\)\|[a-fA-F0-9:]\+\)' | awk '{ sub(/inet6? (addr:)? ?/, ""); print }'
