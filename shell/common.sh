@@ -49,7 +49,8 @@ fi
 _path_prepend() {
   [ -d "$1" ] || return 0
   PATH=":$PATH:"
-  PATH="${PATH//":$1:"/:}"
+  # Loop: one pass can't catch adjacent copies (":a:a:" shares the middle colon).
+  while [[ "$PATH" == *":$1:"* ]]; do PATH="${PATH//":$1:"/:}"; done
   PATH="${PATH#:}"
   PATH="${PATH%:}"
   export PATH="$1:$PATH"
