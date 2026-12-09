@@ -334,6 +334,12 @@ doppler_cache_debug() {
     return 1
   fi
 
+  _doppler_ensure_cache
+  if _doppler_no_cache; then
+    echo "no cache on bash ${BASH_VERSION%%(*}; doppler_get fetches each key directly"
+    return 1
+  fi
+
   if [[ -n "${DOPPLER_CACHE[$key]+set}" ]]; then
     echo "found key: $key"
     echo "value length: ${#DOPPLER_CACHE[$key]}"

@@ -83,7 +83,8 @@ alias -- -="cd -"
 alias downloads="cd ~/Downloads"
 alias desktop="cd ~/Desktop"
 # Single-quoted so $CODE_DIR (common.sh) is read when the alias runs.
-alias code='cd "$CODE_DIR"'
+# (named cdcode, not code — `code` is the VS Code CLI)
+alias cdcode='cd "$CODE_DIR"'
 alias h="history"
 
 # Common project paths
@@ -94,7 +95,6 @@ alias obtool='cd "$CODE_DIR/observability-toolkit"'
 alias obtool-ui='cd "$CODE_DIR/observability-toolkit/dashboard"'
 alias tcad='cd "$CODE_DIR/is-public-sites/tcad-scraper"'
 alias blog='cd "$CODE_DIR/personal-site"'
-alias reports="cd ~/reports"
 alias ast='cd "$CODE_DIR/ast-grep-mcp"'
 
 # handy extras
