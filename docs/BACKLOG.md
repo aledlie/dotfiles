@@ -4,10 +4,9 @@
 
 ### High (P2)
 
-- **Work through the 2026-12-08 review findings** — 17 open items in
-  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (11 of 28 fixed 2026-12-09), led by a
-  stale `reports` alias, a `code` alias shadowing the VS Code CLI and Linux portability
-  (osxkeychain, pbcopy, `/opt/homebrew` paths).
+- **Work through the 2026-12-08 review findings** — 12 open items in
+  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (16 of 28 fixed 2026-12-09), led by
+  Linux portability (osxkeychain, pbcopy, `/opt/homebrew` paths).
   Items 16, 18 and 27 duplicate entries below.
 
 ### Medium (P3)
