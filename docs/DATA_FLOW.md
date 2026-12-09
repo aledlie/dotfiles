@@ -28,7 +28,7 @@ new shell
    │     │
    │     └─ source common.sh                # shared setup
    │           local.sh → aliases → doppler-secrets → OTEL → functions → platform →
-   │           Sentry env → PATH → cache dir → pipx python → tool init (direnv)
+   │           Sentry env → PATH → cache dir → tool init (direnv)
    │
    └─ zsh only: zprofile (login) + zshrc (interactive)
          zprofile: re-hoist PATH after macOS path_helper
@@ -127,7 +127,6 @@ Terminal starts → exec zsh
   │     │    Linuxbrew, first found; shared by bash and zsh), mise shims
   │     ├─ Create $DOTFILES_CACHE_DIR (~/.cache/dotfiles)
   │     ├─ [full] Setup ls colors and load dircolors (cached)
-  │     ├─ Point PIPX_DEFAULT_PYTHON at mise's latest python, if present
   │     └─ [full] Setup direnv hook (cached)
   │
   ├─ .zprofile (login shells only)

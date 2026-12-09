@@ -79,8 +79,6 @@ if [ -d "$_mise_shims" ]; then
   _check "mise shims precede homebrew" '[ "${PATH%%"$_mise_shims"*}" != "$PATH" ] && case "${PATH%%"$_mise_shims"*}" in *homebrew*) false ;; *) true ;; esac'
 fi
 
-# pipx default python (review 2026-12-08, item 3): set only to a real interpreter
-_check "PIPX_DEFAULT_PYTHON unset or executable" '[ -z "${PIPX_DEFAULT_PYTHON:-}" ] || [ -x "$PIPX_DEFAULT_PYTHON" ]'
 
 # _path_prepend removes every copy, adjacent ones included (review item 24)
 _pp=$(mktemp -d)

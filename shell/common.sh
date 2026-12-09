@@ -18,11 +18,11 @@ _dotfiles_local="${DOTFILES_LOCAL:-${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/lo
 unset _dotfiles_local
 
 # ---------- environment ----------
-# $OSTYPE avoids a uname fork; both shells set it.
-case "${OSTYPE:-}" in
-  darwin*) export PLATFORM=macos ;;
-  linux*)  export PLATFORM=linux ;;
-  *)       PLATFORM="$(uname -s)"; export PLATFORM ;;
+# bash/zsh set $OSTYPE, saving a uname fork; other shells fall back to uname.
+case "${OSTYPE:-$(uname -s)}" in
+  darwin*|Darwin) export PLATFORM=macos ;;
+  linux*|Linux)   export PLATFORM=linux ;;
+  *)              PLATFORM="$(uname -s)"; export PLATFORM ;;
 esac
 export CODE_DIR="${CODE_DIR:-$HOME/Developer/code}"
 export SENTRY_DISPLAY_NAME="${SENTRY_DISPLAY_NAME:-integrity}"
@@ -42,7 +42,7 @@ _dotfiles_mise_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
 # Prepend $1, removing any existing copies.
 _path_prepend() {
   [ -d "$1" ] || return 0
-  local _pp=":$PATH:"
+  _pp=":$PATH:"
   while :; do
     case "$_pp" in
       *":$1:"*) _pp=${_pp%%":$1:"*}:${_pp#*":$1:"} ;;
@@ -52,6 +52,7 @@ _path_prepend() {
   _pp=${_pp#:}
   _pp=${_pp%:}
   export PATH="$1${_pp:+:$_pp}"
+  unset _pp
 }
 
 # Re-run by zprofile after macOS path_helper.
@@ -61,10 +62,10 @@ _dotfiles_hoist_path() {
   # `brew shellenv` is slow (~71ms): eval once. Added before the mise shims so
   # they win (brew's python breaks on macOS 26).
   if [ -z "${HOMEBREW_PREFIX:-}" ]; then
-    local _brew
     for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
       [ -x "$_brew" ] && { eval "$("$_brew" shellenv)"; break; }
     done
+    unset _brew
   fi
   if [ -n "${HOMEBREW_PREFIX:-}" ]; then
     _path_prepend "$HOMEBREW_PREFIX/sbin"
@@ -74,15 +75,6 @@ _dotfiles_hoist_path() {
   _path_prepend "$_dotfiles_mise_dir/shims"
 }
 _dotfiles_hoist_path
-
-# pipx: mise's latest python (brew's lacks pyexpat on macOS 26); keeps a valid
-# inherited value.
-if [ ! -x "${PIPX_DEFAULT_PYTHON:-}" ]; then
-  unset PIPX_DEFAULT_PYTHON
-  _mise_py="$_dotfiles_mise_dir/installs/python/latest/bin/python3"
-  [ -x "$_mise_py" ] && export PIPX_DEFAULT_PYTHON="$_mise_py"
-  unset _mise_py
-fi
 
 # ---------- interactive/login only ----------
 if [ -n "$_dotfiles_full" ]; then
