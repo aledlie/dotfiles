@@ -1,141 +1,119 @@
 # Dotfiles
 
-Personal dotfiles for macOS development environment.
-
-## Structure
-
-```
-dotfiles/
-├── README.md              # This file
-├── Makefile               # Make targets for install/backup/clean/test
-├── install.sh             # Installation script
-├── symlinks.conf          # Symlink manifest — single source of truth for install.sh + Makefile
-├── shell/                 # Shell configurations
-│   ├── common.sh          # Shared config: platform, exports, PATH, tool init
-│   ├── aliases.sh         # Command aliases
-│   ├── functions.sh       # Utility shell functions
-│   ├── doppler-secrets.sh # Doppler cache + helpers shared by bash and zsh
-│   ├── dircolors          # LS_COLORS configuration
-│   ├── bash/              # Bash-specific configs
-│   │   ├── bashrc
-│   │   ├── bash_profile
-│   │   └── prompt.bash
-│   └── zsh/               # Zsh-specific configs
-│       ├── zshenv         # Entry point (all zsh invocations)
-│       ├── zshrc
-│       ├── zprofile
-│       ├── prompt.zsh
-│       └── doppler-secrets.zsh  # zsh-only helpers (secret, doppler_export, ...)
-├── git/                   # Git configuration (gitconfig, vendored git-prompt.sh)
-├── vim/                   # Vim configuration (vimrc; plugins managed by vim-plug)
-├── tmux/                  # Tmux configuration
-│   └── tmux.conf
-├── tests/                 # Shell startup and function tests
-└── docs/                  # Changelogs, backlog, data-flow docs
-```
+Shell, git, vim and tmux configuration for macOS (primary) and Linux. Installing
+symlinks files from this repo into `$HOME`; nothing is generated or copied.
 
 ## Installation
 
-1. Clone this repository:
-   ```bash
-   git clone git@github.com:aledlie/dotfiles.git ~/dotfiles
-   ```
+```bash
+git clone git@github.com:aledlie/dotfiles.git ~/dotfiles   # any location works
+cd ~/dotfiles
+make install          # or ./install.sh
+exec zsh              # start a fresh shell
+```
 
-2. Run the installation script (either method):
-   ```bash
-   cd ~/dotfiles
-   ./install.sh
-   # OR
-   make install
-   ```
+- **Existing files are moved, not copied.** Before linking, `install.sh` moves each
+  conflicting file into `~/.dotfiles.backup/<timestamp>-<pid>/`. Run `make backup`
+  first if you also want a copy that leaves the originals in place.
+- **Re-running is safe.** Links that already point into the repo are skipped.
+- **Vim plugins are not in the repo.** Open vim and run `:PlugInstall`.
+- **The repo can live anywhere.** The shell works out its location from the
+  symlinks. To install from somewhere else, run `DOTFILES_DIR=/path make install`.
 
-3. Restart your shell or source the new configuration:
-   ```bash
-   source ~/.zshrc
-   ```
+## Make targets
 
-## Features
+| Target             | What it does                                                        |
+|--------------------|---------------------------------------------------------------------|
+| `make install`     | Symlink everything in `symlinks.conf` into `$HOME`                  |
+| `make backup`      | Copy the current `$HOME` files into a timestamped backup (non-destructive) |
+| `make clean`       | Remove links that point into this repo, then restore files from the latest backup |
+| `make test`        | `test-syntax` followed by `test-suite`                              |
+| `make test-syntax` | `bash -n` / `zsh -n` over the shell files listed in the Makefile    |
+| `make test-suite`  | Run every `tests/test-*.sh`                                         |
 
-### Cross-Platform Support
-- Platform detection (macOS/Linux) with platform-specific configurations
-- Modular organization for easy maintenance
+## Layout
 
-### Shell Configuration
-- Shared configuration between bash and zsh via `common.sh`
-- Custom prompts for both bash and zsh
-- Smart aliases that adapt to platform
-- Useful shell functions:
-  - `dirsize` - Display directory sizes
-  - `mkcd` - Create and enter directory
-  - `extract` - Universal archive extraction
-  - `findproc` - Find processes by name
-  - `backup` - Quick file backup with timestamp
-  - Git helpers: `newbranch`, `git_current_branch`
-  - Doppler cache: `load_doppler_cache`, `unload_doppler_cache`, `doppler_cache_info`, `doppler_cache_has`, `doppler_cache_debug`
+```
+symlinks.conf        Manifest: repo file → $HOME target (used by install.sh and the Makefile)
+install.sh, Makefile
+shell/
+  common.sh          Shared bash/zsh setup: platform detection, PATH, exports, tool hooks
+  aliases.sh         Aliases
+  functions.sh       Shell functions
+  otel.sh            OpenTelemetry exporter environment
+  doppler-secrets.sh Doppler cache and readers (bash + zsh)
+  dircolors          LS_COLORS source
+  bash/              bashrc, bash_profile, prompt.bash
+  zsh/               zshenv (entry point), zshrc, zprofile, prompt.zsh,
+                     doppler-secrets.zsh (zsh-only secret helpers)
+git/                 gitconfig, vendored git-prompt.sh
+vim/                 vimrc, vim/ (plugins installed by vim-plug into vim/plugin/, gitignored)
+tmux/                tmux.conf
+tests/               test-*.sh
+docs/                DATA_FLOW.md, BACKLOG.md, changelog/
+```
 
-### Doppler Secrets Management
-- Secrets loaded into an in-memory associative array (`DOPPLER_CACHE`) at shell startup via `load_doppler_cache`
-- `secret KEY` - read a secret without exporting (zsh-only)
-- `doppler_export KEY1 KEY2 ...` - export specific secrets as env vars (zsh-only)
-- `doppler_export_all` - export all registered secrets (zsh-only)
-- `unload_doppler_cache` - clear the cache from shell memory after extracting needed secrets
-- Name mappings in `_DOPPLER_SECRET_NAMES` allow env var names to differ from Doppler key names (e.g., `OTEL_API_KEY` → `OBTOOL_API_KEY`)
+`symlinks.conf` lists every file that gets linked into `$HOME`. The prompt files are
+not linked; the shell sources them directly from the repo.
+
+## What you get
+
+### Shell startup
+
+- Login and interactive shells get everything: aliases, functions, prompt, and
+  hooks for pyenv, chruby, direnv, zoxide and fzf. Non-interactive shells such as
+  scripts and `zsh -c` get only PATH, exports and the Doppler helpers, so they start
+  faster.
+- Slow tool output (dircolors, `pyenv init`, the direnv, zoxide and fzf hooks) is
+  cached in `~/.cache/dotfiles` and rebuilt when the tool or the file that sets it
+  up changes. If the shell config looks stale, delete that directory.
+- The real nvm loads the first time you run `nvm`. Until then, `node` comes from
+  Homebrew.
+
+### Functions
+
+`mkcd`, `extract` (any archive), `dirsize`, `findproc`, `backup` (makes a
+timestamped copy of a file), `newbranch`, `git_current_branch`.
 
 ### Aliases
-- Directory navigation shortcuts (`..`, `...`, `....`)
-- Git shortcuts via gitconfig aliases (`st`, `co`, `br`, `ci`, `lg`, ...)
-- macOS-specific system commands
-- Network utilities (`localip`, `flush`, `ips`)
 
-### Environment Setup
-- Homebrew integration (macOS)
-- Python via pyenv, Node via nvm (cached/lazy init)
-- Ruby version management with chruby
-- Custom editor (vim) configuration
-- History management
+- Directory jumps: `..`, `...`, `....`, `.....`
+- Network: `localip`, `flush` (DNS cache, macOS), `ips`
+- Platform-specific variants where macOS and Linux differ
+- Git aliases (`st`, `co`, `br`, `ci`, `lg`, …) are defined in `gitconfig`
 
-### Git Integration
-- Custom git configuration
-- Platform-aware settings
-- Custom prompt showing branch info
+### Secrets (Doppler)
 
-### Vim Configuration
-- Custom vimrc settings
+Secrets are never exported into the shell's environment. The cache fills the first
+time a helper reads from it, not at shell start.
 
-### Tmux Configuration
-- Custom tmux settings
+| Helper                           | Shell     | Purpose                                                   |
+|----------------------------------|-----------|-----------------------------------------------------------|
+| `with_secrets VAR[=KEY] -- cmd`  | zsh       | Run one command with the named secrets set. **Use this by default.** |
+| `secret KEY`                     | zsh       | Print one value without exporting it                      |
+| `doppler_get KEY`                | bash, zsh | Same for bash                                             |
+| `doppler_export KEY…`            | zsh       | Export into the current shell. Avoid in zshrc: every child process inherits the value. |
+| `doppler_export_all`             | zsh       | Export everything (backward-compatibility escape hatch)   |
+| `doppler_copy_secret K SRC DST`  | zsh       | Copy a key between projects across dev/staging/production |
+| `load_doppler_cache` / `unload_doppler_cache` | bash, zsh | Load or clear the cache                      |
+| `doppler_cache_info` / `_has` / `_debug`      | bash, zsh | Inspect the cache                            |
 
-## Data Flow
-
-See [`docs/DATA_FLOW.md`](docs/DATA_FLOW.md) for how dotfiles flow from repo to
-running shell — install-time symlinking, shell startup, and secret access, with
-both a high-level overview and step-by-step diagrams.
-
-## Make Targets
-
-The Makefile provides convenient commands:
-
-- `make help` - Show available targets
-- `make install` - Install dotfiles (create symlinks)
-- `make backup` - Backup existing dotfiles
-- `make clean` - Remove symlinks and restore from backup
-- `make test` - Run syntax checks and the test suite
+Env var names can differ from Doppler key names (for example, `OTEL_API_KEY` maps
+to `OBTOOL_API_KEY`). The mappings live in `_DOPPLER_SECRET_ALIASES` in
+`shell/doppler-secrets.sh`.
 
 ## Dependencies
 
-### Required
-- Git
+- **Required:** git, zsh or bash
+- **Recommended (macOS):** Homebrew, vim, tmux
+- **Optional:** each one is used if it is installed and skipped if not
+  - Doppler CLI and `jq` for secrets. The bash helpers also need bash 4 or later.
+  - pyenv, nvm, chruby, direnv, zoxide, fzf (0.48 or later)
+  - GNU coreutils, for colored `ls` on macOS
 
-### Recommended (macOS)
-- Homebrew
-- Vim
-- Tmux
+## More
 
-### Optional
-- chruby (Ruby version management)
-- GNU coreutils (for better `ls` colors on macOS)
-- Doppler CLI (secrets management)
-
-## Backup
-
-The installation script automatically backs up existing dotfiles to `~/.dotfiles.backup/` before creating symlinks. Use `make clean` to restore from backup.
+- [`docs/DATA_FLOW.md`](docs/DATA_FLOW.md): install-time linking, shell startup
+  order, and how secrets are accessed, with diagrams
+- [`docs/BACKLOG.md`](docs/BACKLOG.md): open work
+- [`CLAUDE.md`](CLAUDE.md): conventions for changing this repo
