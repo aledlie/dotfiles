@@ -51,8 +51,9 @@ No secret is exported at shell start. A tool that needs one in its environment
 gets it for one run: `with_secrets VAR[=KEY] -- cmd` (zsh) exports inside a
 subshell and leaves a missing or empty secret unset; `claude` is wrapped the same
 way for the github MCP plugin's `GITHUB_PERSONAL_ACCESS_TOKEN`.
-(`load_doppler_cache` needs bash 4+ for associative arrays; on older bash it
-prints an error, so use zsh or a Homebrew bash.)
+(`load_doppler_cache` needs bash 4+ for associative arrays. On macOS's
+`/bin/bash` 3.2 there is no cache: `doppler_get` and `doppler_cache_has` run
+`doppler secrets get` for each key instead, one network call per read.)
 
 ## Install time (detailed)
 

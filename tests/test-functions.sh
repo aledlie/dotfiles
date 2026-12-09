@@ -71,6 +71,25 @@ if [ -n "${BASH_VERSION:-}" ] && [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
   _check "load_doppler_cache exits non-zero on bash <4" '[ "$rc" -ne 0 ]'
   _check "load_doppler_cache prints bash-version warning" 'echo "$err" | grep -q "bash"'
   _check "load_doppler_cache does not crash the shell" 'true'
+
+  # Review 2026-12-08 item 4: with no cache, doppler_get asks doppler directly.
+  # A stub on PATH stands in for the CLI so the test never touches the network.
+  _stub_dir=$(mktemp -d)
+  printf '%s\n' '#!/bin/sh' \
+    'for a; do last=$a; done' \
+    'case "$last" in STUB_KEY) printf "stub-value\n" ;; OBTOOL_API_KEY) printf "aliased\n" ;; *) exit 1 ;; esac' \
+    > "$_stub_dir/doppler"
+  chmod +x "$_stub_dir/doppler"
+  _saved_path=$PATH
+  PATH="$_stub_dir:$PATH"
+  _check "doppler_get fetches directly on bash <4" '[ "$(doppler_get STUB_KEY)" = "stub-value" ]'
+  _check "doppler_get resolves aliases on bash <4" '[ "$(doppler_get OTEL_API_KEY)" = "aliased" ]'
+  _check "doppler_get default on fetch failure (bash <4)" '[ "$(doppler_get NOPE_KEY dflt)" = "dflt" ]'
+  _check "doppler_get fails on missing key (bash <4)" '! doppler_get NOPE_KEY'
+  _check "doppler_get rejects non-identifier keys (bash <4)" '[ "$(doppler_get "a[\$(id)]" dflt)" = "dflt" ]'
+  _check "doppler_cache_has fetches directly on bash <4" '[ "$(doppler_cache_has STUB_KEY)" = "found: STUB_KEY" ]'
+  PATH=$_saved_path
+  rm -rf "$_stub_dir"
 fi
 
 # --- doppler_cache_info output ---

@@ -91,7 +91,7 @@ time a helper reads from it, not at shell start.
 |----------------------------------|-----------|-----------------------------------------------------------|
 | `with_secrets VAR[=KEY] -- cmd`  | zsh       | Run one command with the named secrets set. **Use this by default.** |
 | `secret KEY`                     | zsh       | Print one value without exporting it                      |
-| `doppler_get KEY`                | bash, zsh | Same for bash                                             |
+| `doppler_get KEY`                | bash, zsh | Same for bash (bash 3.2: no cache, fetches each key)      |
 | `doppler_export KEY…`            | zsh       | Export into the current shell. Avoid in zshrc: every child process inherits the value. |
 | `doppler_export_all`             | zsh       | Export everything (backward-compatibility escape hatch)   |
 | `doppler_copy_secret K SRC DST`  | zsh       | Copy a key between projects across dev/staging/production |
