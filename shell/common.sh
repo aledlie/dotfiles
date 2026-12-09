@@ -62,7 +62,10 @@ _dotfiles_hoist_path() {
 
 export RUSTUP_HOME="$HOME/.rustup"
 export CARGO_HOME="$HOME/.cargo"
-export GOPATH="$HOME/code/go"
+# Root of local project checkouts. Override per machine by exporting CODE_DIR
+# before this file is sourced; aliases.sh and GOPATH both derive from it.
+export CODE_DIR="${CODE_DIR:-$HOME/Developer/code}"
+export GOPATH="$CODE_DIR/go"
 export PYENV_ROOT="$HOME/.pyenv"
 
 _dotfiles_hoist_path

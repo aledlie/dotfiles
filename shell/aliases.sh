@@ -82,19 +82,20 @@ alias -- -="cd -"
 # Shortcuts
 alias downloads="cd ~/Downloads"
 alias desktop="cd ~/Desktop"
-alias code="cd ~/code"
+# Single-quoted so $CODE_DIR (common.sh) is read when the alias runs.
+alias code='cd "$CODE_DIR"'
 alias h="history"
 
 # Common project paths
 # (named cdjobs, not jobs — `jobs` would shadow the job-control builtin)
-alias cdjobs="cd ~/code/jobs"
-alias integrity-ai="cd ~/code/is-public-sites/IntegrityLandingPage"
-alias obtool="cd ~/.claude/mcp-servers/observability-toolkit"
-alias obtool-ui="cd ~/.claude/mcp-servers/observability-toolkit/dashboard"
-alias tcad="cd ~/code/is-public-sites/tcad-scraper"
-alias blog="cd ~/code/personal-site"
+alias cdjobs='cd "$CODE_DIR/jobs"'
+alias integrity-ai='cd "$CODE_DIR/is-public-sites/IntegrityLandingPage"'
+alias obtool='cd "$CODE_DIR/observability-toolkit"'
+alias obtool-ui='cd "$CODE_DIR/observability-toolkit/dashboard"'
+alias tcad='cd "$CODE_DIR/is-public-sites/tcad-scraper"'
+alias blog='cd "$CODE_DIR/personal-site"'
 alias reports="cd ~/reports"
-alias ast="cd ~/code/ast-grep-mcp"
+alias ast='cd "$CODE_DIR/ast-grep-mcp"'
 
 # handy extras
 alias dp="doppler secrets --project integrity-studio --config dev --" # get doppler value
