@@ -30,7 +30,6 @@ shell/{zsh/prompt.zsh,bash/prompt.bash}  # Prompts — sourced from repo, NOT sy
 git/{gitconfig,git-prompt.sh}   # gitconfig symlinks; git-prompt.sh sourced by common.sh
 vim/{vimrc,vim/}     # → ~/.vimrc, ~/.vim; vim/plugin/ is gitignored (vim-plug)
 tmux/tmux.conf       # → ~/.tmux.conf
-diffai/settings.toml # → ~/.config/diffai/settings.toml (nested target: install/backup/clean mkdir parents)
 tests/test-*.sh      # Suite run by make test-suite
 docs/                # DATA_FLOW.md, BACKLOG.md, versioned changelog/<date>/
 ```
@@ -47,6 +46,8 @@ startup, and runtime secret access. Conventions that follow from it are below.
 - `symlinks.conf` is the single source of truth for `$HOME` symlinks — but not every
   repo file is symlinked: prompt files (`shell/*/prompt.*`, `git/git-prompt.sh`) are
   sourced directly from the repo via `$SHELL_DIR`/`$DOTFILES_DIR`, so they have no row.
+- `symlinks.conf` targets may be nested (e.g. `.config/foo/bar`): install creates the
+  parent dirs, and backups keep the relative path so `make clean` restores in place.
 - `make backup` uses `cp -RP` (non-destructive); `install.sh backup_file` uses `mv -f`
   (destructive, to make room for symlinks). Both skip symlinks already pointing into repo.
 - `make clean` only removes symlinks whose `readlink` resolves into `$DOTFILES_DIR` —
