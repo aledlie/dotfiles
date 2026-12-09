@@ -194,8 +194,19 @@ fi
 
 
 # pipx builds venvs on this interpreter unless given --python. Its own default is
-# the Homebrew python it runs on, which fails to import pyexpat on macOS 26.
-export PIPX_DEFAULT_PYTHON="$PYENV_ROOT/versions/3.14.0/bin/python3"
+# the python it runs on, which is Homebrew's when pipx came from brew — and that
+# one fails to import pyexpat on macOS 26. Point it at mise's newest installed
+# python through mise's `latest` symlink: a path check, not a `mise` spawn (that
+# would cost every shell ~12ms, and `mise where` depends on the current dir).
+# Left unset when there is no such python, so pipx falls back to its default
+# instead of failing on a missing interpreter. A value exported earlier wins only
+# if it exists, so a stale one inherited from a parent shell doesn't stick.
+if [ ! -x "${PIPX_DEFAULT_PYTHON:-}" ]; then
+  unset PIPX_DEFAULT_PYTHON
+  _mise_py="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/installs/python/latest/bin/python3"
+  [ -x "$_mise_py" ] && export PIPX_DEFAULT_PYTHON="$_mise_py"
+  unset _mise_py
+fi
 
 # Python via pyenv (PYENV_ROOT and the shims are set up in the PATH section above).
 # Scripts need only the shims, which are on PATH in every shell; `pyenv init`

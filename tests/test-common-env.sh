@@ -66,6 +66,9 @@ fi
 # Python/pyenv
 _check "PYENV_ROOT is set" '[ -n "$PYENV_ROOT" ]'
 
+# pipx default python (review 2026-12-08, item 3): set only to a real interpreter
+_check "PIPX_DEFAULT_PYTHON unset or executable" '[ -z "${PIPX_DEFAULT_PYTHON:-}" ] || [ -x "$PIPX_DEFAULT_PYTHON" ]'
+
 # NVM
 _check "NVM_DIR is set" '[ -n "$NVM_DIR" ]'
 
