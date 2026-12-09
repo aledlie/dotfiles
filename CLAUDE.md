@@ -12,6 +12,7 @@ make clean        # Remove repo symlinks, restore from most recent backup
 make test         # Run syntax checks + test suite
 make test-syntax  # bash -n / zsh -n over a hardcoded file list (see Testing)
 make test-suite   # Run tests/test-*.sh
+make lint         # shellcheck (warning+) over the bash files; config in .shellcheckrc
 ```
 
 ## Architecture
@@ -73,4 +74,6 @@ Run one file directly: `bash tests/test-symlinks.sh`.
 
 **`make test-syntax` reads a hardcoded file list in the Makefile, not a glob** — a new
 shell file gets no syntax coverage until it is added there. (`git/git-prompt.sh` is
-excluded on purpose: vendored upstream.)
+excluded on purpose: vendored upstream.) `make lint` reads `LINT_FILES` in the
+Makefile, a separate list; zsh files get no shellcheck (it has no zsh support).
+`make lint` is not part of `make test`.
