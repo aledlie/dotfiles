@@ -1,9 +1,12 @@
 # Bash configuration
 
-# Interactive shells only. bash also reads this file for one-off ssh commands
-# (`ssh host cmd`), which shouldn't pay for common.sh's tool init or Doppler
-# secret loading. Scripts that need the environment can source common.sh directly.
-case $- in *i*) ;; *) return ;; esac
+# Interactive or login shells only. bash also reads this file for one-off ssh
+# commands (`ssh host cmd`: non-interactive, non-login), which shouldn't pay for
+# common.sh's tool init. Login shells keep the full setup even when
+# non-interactive (`bash -l -c ...`), since bash_profile sources this file. A
+# script that needs the environment without either can set DOTFILES_DIR and
+# SHELL_DIR, then source "$SHELL_DIR/common.sh" (it returns early without them).
+case $- in *i*) ;; *) shopt -q login_shell || return ;; esac
 
 # Locate the repo by resolving this file's own symlink. install.sh symlinks
 # ~/.bashrc -> $DOTFILES_DIR/shell/bash/bashrc; resolving that link lets the

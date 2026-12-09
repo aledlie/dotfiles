@@ -143,6 +143,7 @@ Terminal starts → exec bash -l
   │
   ├─ .bashrc → symlink to shell/bash/bashrc (interactive + sourced by .bash_profile)
   │  │
+  │  ├─ Return early unless interactive or login (skips `ssh host cmd`)
   │  ├─ export DOTFILES_DIR   (resolved from this file's own symlink;
   │  │                         falls back to ~/dotfiles if copied)
   │  ├─ export SHELL_DIR="$DOTFILES_DIR/shell"
