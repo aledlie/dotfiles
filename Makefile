@@ -93,6 +93,7 @@ test-syntax:
 	bash -n shell/functions.sh && echo "  ✓ functions.sh" || { echo "  ✗ functions.sh"; failed=1; }; \
 	bash -n shell/aliases.sh && echo "  ✓ aliases.sh" || { echo "  ✗ aliases.sh"; failed=1; }; \
 	bash -n shell/doppler-secrets.sh && echo "  ✓ doppler-secrets.sh" || { echo "  ✗ doppler-secrets.sh"; failed=1; }; \
+	bash -n shell/otel.sh && echo "  ✓ otel.sh" || { echo "  ✗ otel.sh"; failed=1; }; \
 	bash -n shell/bash/prompt.bash && echo "  ✓ prompt.bash" || { echo "  ✗ prompt.bash"; failed=1; }; \
 	if command -v zsh >/dev/null 2>&1; then \
 		zsh -n shell/zsh/zshenv && echo "  ✓ zshenv" || { echo "  ✗ zshenv"; failed=1; }; \

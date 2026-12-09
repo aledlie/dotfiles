@@ -96,7 +96,7 @@ Terminal starts → exec zsh
   │  └─ source shell/common.sh
   │     │
   │     ├─ Detect $PLATFORM (macos/linux, from $OSTYPE)
-  │     ├─ Export OTEL vars (PROTOCOL, COMPRESSION, TIMEOUT, SERVICE_NAME, RESOURCE_ATTRIBUTES)
+  │     ├─ Source otel.sh → export OTEL vars (DEBUG, PROTOCOL, COMPRESSION, TIMEOUT, RESOURCE_ATTRIBUTES)
   │     ├─ Export shell quality-of-life (EDITOR, VISUAL, HISTSIZE, SAVEHIST)
   │     ├─ Setup ls colors (with file existence guard)
   │     ├─ Load dircolors (with file existence guard)

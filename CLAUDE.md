@@ -21,7 +21,8 @@ symlinks.conf        # Manifest: repo source → $HOME target (shared by install
 shell/zsh/zshenv     # Entry point for zsh — resolves DOTFILES_DIR via :A symlink trick
 shell/zsh/zshrc      # Interactive zsh — sources prompt.zsh, completions, pyenv cache
 shell/bash/bashrc    # Entry point for bash — sets DOTFILES_DIR, sources common.sh
-shell/common.sh      # Platform detection, OTEL config, PATH, tool init, sources doppler+functions
+shell/common.sh      # Platform detection, sources otel.sh, PATH, tool init, sources doppler+functions
+shell/otel.sh        # OTEL exporter env (sourced from common.sh, not symlinked)
 shell/aliases.sh     # All shell aliases
 shell/functions.sh   # All shell functions
 shell/doppler-secrets.{sh,zsh}  # Secrets via Doppler (sourced from common.sh)
