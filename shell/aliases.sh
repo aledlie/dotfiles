@@ -2,12 +2,11 @@
 
 # ---------- eza / ls fallbacks ----------
 if command -v eza >/dev/null 2>&1; then
-  EZA_BASE='eza --icons --group-directories-first'
-  alias ls="$EZA_BASE"
-  alias l="$EZA_BASE -lh"
-  alias ll="$EZA_BASE -lh"
-  alias la="$EZA_BASE -lha"
-  alias lt="$EZA_BASE --tree"
+  alias ls='eza --icons --group-directories-first'
+  alias l='eza --icons --group-directories-first -lh'
+  alias ll='eza --icons --group-directories-first -lh'
+  alias la='eza --icons --group-directories-first -lha'
+  alias lt='eza --icons --group-directories-first --tree'
 else
   alias ls='_plain_ls'
   alias l='_plain_ls -lh'
@@ -30,6 +29,7 @@ elif command -v batcat >/dev/null 2>&1; then
   _bat_cmd='batcat'
   alias bat='batcat'
 fi
+# shellcheck disable=SC2139 # expand _bat_cmd now, on purpose
 [[ -n "$_bat_cmd" ]] && alias cat="$_bat_cmd --paging=never"
 
 # ---------- fzf ----------
@@ -179,4 +179,4 @@ fi
 [[ -x '/Applications/Wireshark.app/Contents/MacOS/tshark' ]] && \
     alias tshark='/Applications/Wireshark.app/Contents/MacOS/tshark'
 
-unset _bat_cmd EZA_BASE
+unset _bat_cmd

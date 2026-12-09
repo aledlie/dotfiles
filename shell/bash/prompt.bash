@@ -5,6 +5,7 @@ _tput_cache_dir="${DOTFILES_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles}
 [[ -d "$_tput_cache_dir" ]] || mkdir -p "$_tput_cache_dir"
 _tput_cache="$_tput_cache_dir/tput-colors.${TERM:-unknown}.sh"
 
+# shellcheck disable=SC2034 # full palette kept; the prompt uses part of it
 if [[ -s "$_tput_cache" ]]; then
     source "$_tput_cache"
 elif tput setaf 1 &> /dev/null; then

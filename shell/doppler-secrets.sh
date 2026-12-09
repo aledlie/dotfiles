@@ -82,6 +82,7 @@ if command -v doppler >/dev/null 2>&1; then
           *) continue ;;
         esac
         _is_valid_identifier "${_assignment%%=*}" || continue
+        # shellcheck disable=SC2163 # exports the validated NAME=VALUE row
         export "$_assignment"
       done < "$_doppler_cache"
     fi

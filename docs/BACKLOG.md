@@ -4,10 +4,10 @@
 
 ### High (P2)
 
-- **Work through the 2026-12-08 review findings** — 9 open items in
-  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (19 of 28 fixed 2026-12-09), led by
+- **Work through the 2026-12-08 review findings** — 8 open items in
+  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (20 of 28 fixed 2026-12-09), led by
   Linux portability (osxkeychain, pbcopy, `/opt/homebrew` paths).
-  Items 16, 18 and 27 duplicate entries below.
+  Items 16 and 18 duplicate entries below.
 
 ### Medium (P3)
 
@@ -16,10 +16,6 @@
   clone has zero plugins until `:PlugInstall` is run. Automate it (install.sh
   step or `vim +PlugInstall +qall`) and document in README/DATA_FLOW.md.
   *Deferred from 2026-07-13 vim review session.*
-- **Add `make lint` (shellcheck) target** — the repo has no lint target; the
-  2026-07-13 lint run used shellcheck ad hoc. Add a Makefile target over the
-  bash-parseable shell files plus `# shellcheck shell=bash` directives to
-  silence SC2148 on sourced files, so CI/`make test` can gate on it.
 
 ### Low (P4)
 

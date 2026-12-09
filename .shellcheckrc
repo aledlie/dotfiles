@@ -1,0 +1,5 @@
+# Read by `make lint`. These files are sourced, not executed: no shebang.
+shell=bash
+# Sources resolve through $DOTFILES_DIR/$SHELL_DIR at runtime; each file is
+# linted on its own instead of followed.
+disable=SC1090,SC1091

@@ -1,6 +1,6 @@
 # Dotfiles Makefile
 
-.PHONY: help install backup clean test test-syntax test-suite
+.PHONY: help install backup clean test test-syntax test-suite lint
 
 # Absolute path to this repo (matches install.sh's DOTFILES_DIR resolution).
 # Used to tell repo symlinks apart from real files during backup/clean.
@@ -14,6 +14,12 @@ DOTFILES_DIR ?= $(patsubst %/,%,$(dir $(realpath $(lastword $(MAKEFILE_LIST)))))
 # symlinks.conf manifest (single source of truth, also read by install.sh).
 DOTFILES := $(shell awk 'NF && $$1 !~ /^\#/ {print $$2}' $(DOTFILES_DIR)/symlinks.conf)
 
+# Bash-parsed files for `make lint` (shellcheck has no zsh support, so the zsh
+# files get only `zsh -n` in test-syntax). git/git-prompt.sh is vendored upstream.
+LINT_FILES := shell/bash/bashrc shell/bash/bash_profile shell/common.sh \
+	shell/functions.sh shell/aliases.sh shell/doppler-secrets.sh shell/otel.sh \
+	shell/bash/prompt.bash install.sh $(wildcard tests/*.sh)
+
 # Default target
 help:
 	@echo "Available targets:"
@@ -23,6 +29,7 @@ help:
 	@echo "  test         - Run syntax checks + test suite"
 	@echo "  test-syntax  - Syntax-check shell files (bash -n / zsh -n)"
 	@echo "  test-suite   - Run tests/test-*.sh"
+	@echo "  lint         - shellcheck the bash files (warnings and errors)"
 	@echo "  help         - Show this help message"
 
 # Install dotfiles
@@ -108,6 +115,12 @@ test-syntax:
 		echo "  - zsh files (skipped: zsh not installed)"; \
 	fi; \
 	exit $$failed
+
+# Settings (shell=bash, disabled checks) live in .shellcheckrc.
+lint:
+	@command -v shellcheck >/dev/null 2>&1 || { echo "shellcheck not installed (brew install shellcheck)"; exit 1; }
+	@echo "=== shellcheck ==="
+	@shellcheck --severity=warning $(LINT_FILES) && echo "  ✓ $(words $(LINT_FILES)) files clean"
 
 test-suite:
 	@echo ""
