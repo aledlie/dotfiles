@@ -41,7 +41,7 @@ shopt -s cdspell           # autocorrect typos in path names when using cd
 [[ -f "$SHELL_DIR/common.sh" ]] && source "$SHELL_DIR/common.sh"
 
 # Load custom prompt
-[[ -f "$DOTFILES_DIR/shell/bash/prompt.bash" ]] && source "$DOTFILES_DIR/shell/bash/prompt.bash"
+[[ -f "$SHELL_DIR/bash/prompt.bash" ]] && source "$SHELL_DIR/bash/prompt.bash"
 unset -f _dotfiles_cache   # common.sh leaves it for the per-shell rc files
 
 # fzf key bindings + completion (Ctrl-R, Ctrl-T, Alt-C). `fzf --bash` (fzf >= 0.48)
