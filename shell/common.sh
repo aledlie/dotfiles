@@ -15,8 +15,8 @@ esac
 # zsh sources this file from zshenv, i.e. for EVERY zsh — scripts and `zsh -c`
 # included — and zsh expands aliases in scripts, so `ls`/`cat`/`code` used to
 # change meaning inside them. Interactive and login shells get the full setup;
-# any other shell gets only the environment (PATH, exports, the nvm stub and
-# Doppler helpers) and skips aliases, prompt support, shell functions and the
+# any other shell gets only the environment (PATH, exports and the Doppler
+# helpers) and skips aliases, prompt support, shell functions and the
 # direnv/chruby hooks. This is the same interactive-or-login rule
 # bash/bashrc applies before sourcing this file at all.
 # Set DOTFILES_FULL_INIT=1 before sourcing to force the full setup (the tests do).
@@ -160,32 +160,6 @@ unset _dircolors_bin
 fi  # _dotfiles_full (ls colors, dircolors, aliases, git prompt)
 
 # ---------- dev dependency sanity ----------
-
-# nvm, loaded on first use rather than at shell start.
-#
-# Sourcing nvm.sh costs ~82ms — the largest single item in shell startup — and
-# with --no-use it activates no version, so `node` and `npm` resolve to Homebrew
-# regardless (verified: both are /opt/homebrew/bin, despite nvm having v24.14.0
-# and v24.19.0 installed and a `default` alias set). The old comment here claimed
-# "use nvm instead of brew default for node", which --no-use has never actually
-# done. That 82ms therefore bought only the `nvm` function itself.
-#
-# So define a stub that replaces itself on first call. --no-use is preserved, so
-# invoking nvm still does not silently change which node is on PATH; run
-# `nvm use <version>` to do that deliberately. Nothing else depends on nvm.sh
-# being sourced eagerly — no .nvmrc chpwd hook is installed, and no other file in
-# this repo references it.
-#
-# _NVM_SH is deliberately NOT unset: the stub dereferences it when it fires.
-export NVM_DIR="$HOME/.nvm"
-_NVM_SH="/opt/homebrew/opt/nvm/nvm.sh"
-if [ -s "$_NVM_SH" ]; then
-  nvm() {
-    unset -f nvm            # drop the stub first, so the real one can define itself
-    . "$_NVM_SH" --no-use
-    nvm "$@"
-  }
-fi
 
 # chruby configuration - auto-switch Ruby versions (interactive/login shells
 # with a terminal only)

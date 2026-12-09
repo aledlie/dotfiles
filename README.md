@@ -67,8 +67,8 @@ not linked; the shell sources them directly from the repo.
 - Slow tool output (dircolors and the direnv, zoxide and fzf hooks) is
   cached in `~/.cache/dotfiles` and rebuilt when the tool or the file that sets it
   up changes. If the shell config looks stale, delete that directory.
-- The real nvm loads the first time you run `nvm`. Until then, `node` comes from
-  Homebrew.
+- Node, Python and the other runtimes come from mise: shims on PATH in every shell,
+  `mise activate` in interactive ones.
 
 ### Functions
 
@@ -108,7 +108,7 @@ to `OBTOOL_API_KEY`). The mappings live in `_DOPPLER_SECRET_ALIASES` in
 - **Recommended (macOS):** Homebrew, vim, tmux
 - **Optional:** each one is used if it is installed and skipped if not
   - Doppler CLI and `jq` for secrets. The bash helpers also need bash 4 or later.
-  - mise (Python and other language runtimes), nvm, chruby, direnv, zoxide, fzf (0.48 or later)
+  - mise (Node, Python and other language runtimes), chruby, direnv, zoxide, fzf (0.48 or later)
   - GNU coreutils, for colored `ls` on macOS
 
 ## More
