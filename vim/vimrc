@@ -64,6 +64,23 @@ Plug 'tpope/vim-surround'
 Plug 'tpope/vim-unimpaired'
 call plug#end()
 
+" ALE: format with prettier on <leader>p (:ALEFix). Not on save, so files in
+" projects that don't use prettier aren't reformatted by accident. ALE prefers
+" a project's node_modules/.bin/prettier over the global one (mise npm:prettier).
+let g:ale_fixers = {
+\   'javascript': ['prettier'],
+\   'javascriptreact': ['prettier'],
+\   'typescript': ['prettier'],
+\   'typescriptreact': ['prettier'],
+\   'json': ['prettier'],
+\   'css': ['prettier'],
+\   'scss': ['prettier'],
+\   'markdown': ['prettier'],
+\   'yaml': ['prettier'],
+\   'graphql': ['prettier'],
+\}
+nmap <leader>p <Plug>(ale_fix)
+
 " Enable filetype plugins
 filetype plugin on
 filetype indent on
