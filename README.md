@@ -56,7 +56,7 @@ echo 'export CODE_DIR="$HOME/src"' >> ~/.config/dotfiles/local.sh
 ```
 
 `CODE_DIR` is the root of your project checkouts (default `~/Developer/code`).
-The `cdcode` and other project aliases, and `GOPATH`, are built from it. A value
+The `cdcode` and other project aliases are built from it. A value
 already in the environment is kept when the local file doesn't set it.
 
 Git settings for one machine go in `~/.config/dotfiles/gitconfig.local`, which
@@ -113,7 +113,7 @@ not linked; the shell sources them directly from the repo.
 ### Shell startup
 
 - Login and interactive shells get everything: aliases, functions, prompt, and
-  hooks for mise, chruby, direnv, zoxide and fzf. Non-interactive shells such as
+  hooks for mise, direnv, zoxide and fzf. Non-interactive shells such as
   scripts and `zsh -c` get only PATH (mise shims included), exports and the Doppler
   helpers, so they start faster.
 - Slow tool output (dircolors and the direnv, zoxide and fzf hooks) is
@@ -161,7 +161,7 @@ to `OBTOOL_API_KEY`). The mappings live in `_DOPPLER_SECRET_ALIASES` in
   `/opt/homebrew`, `/usr/local` or `/home/linuxbrew/.linuxbrew`.
 - **Optional:** each one is used if it is installed and skipped if not
   - Doppler CLI and `jq` for secrets. The bash helpers also need bash 4 or later.
-  - mise (Node, Python and other language runtimes), chruby, direnv, zoxide, fzf (0.48 or later)
+  - mise (Node, Python and other language runtimes), direnv, zoxide, fzf (0.48 or later)
   - GNU coreutils, for colored `ls` on macOS
   - On Linux, a clipboard tool for tmux copy mode: wl-copy (Wayland), xclip or
     xsel. Without one, tmux still sends the copy to the terminal (OSC 52).

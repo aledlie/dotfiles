@@ -53,7 +53,7 @@ _check "HISTFILESIZE is set" '[ -n "$HISTFILESIZE" ]'
 # PATH entries
 # _path_prepend skips directories that don't exist, so only assert the entries
 # this machine actually has — a missing toolchain is not a PATH bug.
-for _d in "$HOME/.local/bin" "$HOME/.pub-cache/bin" "$HOME/.cargo/bin" "$GOPATH/bin"; do
+for _d in "$HOME/.local/bin" "$HOME/.pub-cache/bin"; do
   [ -d "$_d" ] || continue
   _check "PATH contains $_d" 'case ":$PATH:" in *":$_d:"*) true ;; *) false ;; esac'
 done

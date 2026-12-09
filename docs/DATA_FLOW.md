@@ -27,8 +27,8 @@ new shell
    │     resolves DOTFILES_DIR + SHELL_DIR
    │     │
    │     └─ source common.sh                # shared setup
-   │           platform detect ($PLATFORM) → local.sh → PATH → OTEL/Sentry env → cache dir →
-   │           aliases → tool init (direnv) → doppler-secrets → functions
+   │           local.sh → aliases → doppler-secrets → OTEL → functions → platform →
+   │           Sentry env → PATH → cache dir → pipx python → tool init (direnv)
    │
    └─ zsh only: zprofile (login) + zshrc (interactive)
          zprofile: re-hoist PATH after macOS path_helper
@@ -104,31 +104,30 @@ Terminal starts → exec zsh
   │  │
   │  └─ source shell/common.sh
   │     │
-  │     ├─ Detect $PLATFORM (macos/linux, from $OSTYPE)
   │     ├─ Pick load mode: full for interactive or login shells (or
   │     │    DOTFILES_FULL_INIT=1), environment-only otherwise. Steps marked
   │     │    [full] below are skipped in scripts and `zsh -c`
   │     ├─ Source ~/.config/dotfiles/local.sh if present (per-machine
-  │     │    overrides such as CODE_DIR; outside the repo; DOTFILES_LOCAL renames it)
-  │     ├─ _dotfiles_hoist_path: prepend ~/.local/bin, pub-cache, cargo, GOPATH,
-  │     │    Homebrew (`brew shellenv` from /opt/homebrew, /usr/local or
-  │     │    Linuxbrew, first found; shared by bash and zsh), mise shims
+  │     │    overrides; outside the repo; DOTFILES_LOCAL renames it), then
+  │     │    default CODE_DIR
+  │     ├─ [full] Source aliases.sh
+  │     ├─ Source doppler-secrets.sh → exports Doppler project names and
+  │     │    defines helpers; secrets are fetched lazily on first read
   │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
   │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
   │     │    the OBTOOL API key at most once an hour
-  │     ├─ Export Sentry org settings
+  │     ├─ [full] Source functions.sh
+  │     ├─ [full] Source git-prompt.sh with git settings
+  │     ├─ Detect $PLATFORM (macos/linux, from $OSTYPE)
+  │     ├─ Export Sentry org settings (defaults; local.sh may override)
   │     ├─ Export shell quality-of-life (LANG, EDITOR, VISUAL, HISTSIZE, SAVEHIST)
+  │     ├─ _dotfiles_hoist_path: prepend ~/.local/bin, pub-cache,
+  │     │    Homebrew (`brew shellenv` from /opt/homebrew, /usr/local or
+  │     │    Linuxbrew, first found; shared by bash and zsh), mise shims
   │     ├─ Create $DOTFILES_CACHE_DIR (~/.cache/dotfiles)
-  │     ├─ [full] Setup ls colors (with file existence guard)
-  │     ├─ [full] Load dircolors (with file existence guard)
-  │     ├─ [full] Source aliases.sh (with file existence guard)
-  │     ├─ [full] Source git-prompt.sh with git settings (with file existence guard)
-  │     ├─ [full] Configure chruby (auto-switch, needs a terminal; from
-  │     │    $HOMEBREW_PREFIX or /usr/local/share/chruby)
-  │     ├─ [full] Setup direnv hook
-  │     ├─ Source doppler-secrets.sh → exports Doppler project names and
-  │     │    defines helpers; secrets are fetched lazily on first read
-  │     └─ [full] Source functions.sh (with file existence guard)
+  │     ├─ [full] Setup ls colors and load dircolors (cached)
+  │     ├─ Point PIPX_DEFAULT_PYTHON at mise's latest python, if present
+  │     └─ [full] Setup direnv hook (cached)
   │
   ├─ .zprofile (login shells only)
   │  └─ _dotfiles_hoist_path again: /etc/zprofile's path_helper has just pushed
