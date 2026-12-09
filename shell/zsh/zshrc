@@ -119,12 +119,12 @@ _zsh_cached_init zoxide zoxide init zsh   # `z <dir>` / `zi` — frecency cd
 _zsh_cached_init fzf fzf --zsh            # Ctrl-R history, Ctrl-T files, Alt-C cd (needs fzf >= 0.48)
 unfunction _zsh_cached_init
 
-# mise and fnm are NOT cached: `mise activate` bakes the current $PATH into its
-# output as a literal, and `fnm env` names a per-shell multishell dir. Each runs
-# once per interactive shell (~5-10ms). Here rather than in common.sh so it runs
-# after zprofile's PATH repair, which would otherwise put the shims back in front.
+# mise is NOT cached: `mise activate` bakes the current $PATH into its output as
+# a literal. Runs once per interactive shell (~5-10ms). Here rather than in
+# common.sh so it runs after zprofile's PATH repair, which would otherwise put
+# the shims back in front. mise owns node too: fnm was dropped because, activated
+# after mise, its node shadowed mise's.
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
-(( $+commands[fnm] )) && eval "$(fnm env --use-on-cd --shell zsh)"
 
 # sentry
 fpath=("$HOME/.local/share/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi
