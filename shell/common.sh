@@ -80,11 +80,17 @@ _dotfiles_hoist_path() {
   # Must precede the mise shims below — brew ships its own python3, and this
   # machine needs mise-built interpreters (brew's are broken by the libexpat ABI
   # on macOS 26).
-  if [ -z "${HOMEBREW_PREFIX:-}" ] && [ -x /opt/homebrew/bin/brew ]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
+  # Probed in order: Apple silicon, Intel macOS, Linuxbrew. The first found wins.
+  if [ -z "${HOMEBREW_PREFIX:-}" ]; then
+    for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+      if [ -x "$_brew" ]; then eval "$("$_brew" shellenv)"; break; fi
+    done
+    unset _brew
   fi
-  _path_prepend "${HOMEBREW_PREFIX:-/opt/homebrew}/sbin"
-  _path_prepend "${HOMEBREW_PREFIX:-/opt/homebrew}/bin"
+  if [ -n "${HOMEBREW_PREFIX:-}" ]; then
+    _path_prepend "$HOMEBREW_PREFIX/sbin"
+    _path_prepend "$HOMEBREW_PREFIX/bin"
+  fi
   # mise shims: every mise tool (python, node, go, ...) in every shell, scripts
   # and `zsh -c` included. Interactive shells also run `mise activate` (zshrc,
   # bashrc), which puts the real install dirs ahead of these, so the shims only
@@ -172,13 +178,17 @@ fi  # _dotfiles_full (ls colors, dircolors, aliases, git prompt)
 # ---------- dev dependency sanity ----------
 
 # chruby configuration - auto-switch Ruby versions (interactive/login shells
-# with a terminal only)
-if [[ "$OSTYPE" == "darwin"* ]] && [ -n "$_dotfiles_full" ] && [[ -t 0 ]]; then
-  _chruby_sh="/opt/homebrew/opt/chruby/share/chruby/chruby.sh"
-  _chruby_auto="/opt/homebrew/opt/chruby/share/chruby/auto.sh"
-  [[ -f "$_chruby_sh" ]] && source "$_chruby_sh"
-  [[ -f "$_chruby_auto" ]] && source "$_chruby_auto"
-  unset _chruby_sh _chruby_auto
+# with a terminal only). Homebrew's copy first, then chruby's own `make install`
+# location (/usr/local/share/chruby), which is where Linux installs usually put it.
+if [ -n "$_dotfiles_full" ] && [[ -t 0 ]]; then
+  for _chruby_dir in ${HOMEBREW_PREFIX:+"$HOMEBREW_PREFIX/opt/chruby/share/chruby"} /usr/local/share/chruby; do
+    if [[ -f "$_chruby_dir/chruby.sh" ]]; then
+      source "$_chruby_dir/chruby.sh"
+      [[ -f "$_chruby_dir/auto.sh" ]] && source "$_chruby_dir/auto.sh"
+      break
+    fi
+  done
+  unset _chruby_dir
 fi
 
 
