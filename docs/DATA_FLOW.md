@@ -164,7 +164,7 @@ Terminal starts → exec bash -l
   │  ├─ export SHELL_DIR="$DOTFILES_DIR/shell"
   │  ├─ Bash options (histappend, checkwinsize, cdspell, etc.)
   │  ├─ source shell/common.sh   (same as Zsh common.sh setup above; must
-  │  │                            precede prompt.bash, which reads DOTFILES_CACHE_DIR)
+  │  │                            precede prompt.bash, which uses its _dotfiles_cache)
   │  ├─ Source $SHELL_DIR/bash/prompt.bash (custom prompt; from repo)
   │  ├─ eval "$(fzf --bash)" (fuzzy finder)
   │  └─ eval "$(mise activate bash)" (real tool dirs ahead of the shims)
