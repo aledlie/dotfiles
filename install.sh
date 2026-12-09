@@ -5,8 +5,8 @@
 # holding this script, or $DOTFILES_DIR if set).
 # Both shells bootstrap from their symlinked repo files: shell/zsh/zshenv and
 # shell/bash/bashrc set DOTFILES_DIR/SHELL_DIR and source common.sh (which sets
-# $PLATFORM), so the script generates no files at install time. Machine
-# arch/OS detection lives here in detect_arch/detect_ostype (install-time only).
+# $PLATFORM), so the script generates no files at install time. The
+# detect_shell/detect_arch/detect_ostype helpers only feed the startup log line.
 
 set -e
 
