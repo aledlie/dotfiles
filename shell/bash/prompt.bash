@@ -1,31 +1,30 @@
 # Bash prompt configuration
 
 # Colors — cache `tput` output per-TERM to avoid 12 forks at every shell start.
-_tput_cache_dir="${DOTFILES_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles}"
-[[ -d "$_tput_cache_dir" ]] || mkdir -p "$_tput_cache_dir"
-_tput_cache="$_tput_cache_dir/tput-colors.${TERM:-unknown}.sh"
+# Rebuilt by common.sh's _dotfiles_cache when this file changes; fails (falling
+# back to plain ANSI codes below) when the terminal has no color support.
+_tput_colors() {
+    tput setaf 1 &> /dev/null || return 1
+    printf 'bold=%q\n'   "$(tput bold)"
+    printf 'reset=%q\n'  "$(tput sgr0)"
+    # Solarized colors, taken from http://git.io/solarized-colors.
+    printf 'black=%q\n'  "$(tput setaf 0)"
+    printf 'blue=%q\n'   "$(tput setaf 33)"
+    printf 'cyan=%q\n'   "$(tput setaf 37)"
+    printf 'green=%q\n'  "$(tput setaf 64)"
+    printf 'orange=%q\n' "$(tput setaf 166)"
+    printf 'purple=%q\n' "$(tput setaf 125)"
+    printf 'red=%q\n'    "$(tput setaf 124)"
+    printf 'violet=%q\n' "$(tput setaf 61)"
+    printf 'white=%q\n'  "$(tput setaf 15)"
+    printf 'yellow=%q\n' "$(tput setaf 136)"
+}
+_tput_cache="tput-colors.${TERM:-unknown}.sh"
 
 # shellcheck disable=SC2034 # full palette kept; the prompt uses part of it
-if [[ -s "$_tput_cache" ]]; then
-    source "$_tput_cache"
-elif tput setaf 1 &> /dev/null; then
-    tput sgr0
-    {
-        printf 'bold=%q\n'   "$(tput bold)"
-        printf 'reset=%q\n'  "$(tput sgr0)"
-        # Solarized colors, taken from http://git.io/solarized-colors.
-        printf 'black=%q\n'  "$(tput setaf 0)"
-        printf 'blue=%q\n'   "$(tput setaf 33)"
-        printf 'cyan=%q\n'   "$(tput setaf 37)"
-        printf 'green=%q\n'  "$(tput setaf 64)"
-        printf 'orange=%q\n' "$(tput setaf 166)"
-        printf 'purple=%q\n' "$(tput setaf 125)"
-        printf 'red=%q\n'    "$(tput setaf 124)"
-        printf 'violet=%q\n' "$(tput setaf 61)"
-        printf 'white=%q\n'  "$(tput setaf 15)"
-        printf 'yellow=%q\n' "$(tput setaf 136)"
-    } > "$_tput_cache"
-    source "$_tput_cache"
+if declare -F _dotfiles_cache > /dev/null &&
+   _dotfiles_cache "$_tput_cache" "${BASH_SOURCE[0]}" -- _tput_colors; then
+    source "$DOTFILES_CACHE_DIR/$_tput_cache"
 else
     bold=''
     reset="\e[0m"
@@ -40,7 +39,8 @@ else
     white="\e[1;37m"
     yellow="\e[1;33m"
 fi
-unset _tput_cache_dir _tput_cache
+unset -f _tput_colors
+unset _tput_cache
 
 # Highlight the user name when logged in as root.
 if [[ "${USER}" == "root" ]]; then
