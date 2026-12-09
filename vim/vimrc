@@ -39,8 +39,12 @@ Plug 'christoomey/vim-tmux-navigator'
 Plug 'mustache/vim-mustache-handlebars'
 " fzf's vim plugin (needed by fzf.vim): use Homebrew's copy rather than having
 " vim-plug clone fzf and download a second binary; fall back where brew is absent.
-if isdirectory('/opt/homebrew/opt/fzf')
-  Plug '/opt/homebrew/opt/fzf'
+" $HOMEBREW_PREFIX comes from `brew shellenv` (common.sh): Intel macOS and Linuxbrew
+" use other prefixes than /opt/homebrew.
+let s:brew_fzf = (empty($HOMEBREW_PREFIX) ? '/opt/homebrew' : $HOMEBREW_PREFIX) . '/opt/fzf'
+if isdirectory(s:brew_fzf)
+  " :Plug evaluates its argument inside plug.vim, where s: is plug.vim's own scope.
+  execute 'Plug' string(s:brew_fzf)
 else
   Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 endif

@@ -2,7 +2,12 @@
 	name = Alyshia Ledlie
 	email = alyshialedlie@gmail.com
 [credential]
-	helper = osxkeychain
+	# The empty value drops helpers set in the system gitconfig (Homebrew's and
+	# Apple's git both add osxkeychain), so each credential is stored once.
+	# Then: the macOS keychain on macOS, git's in-memory cache elsewhere (15 min).
+	# For a lasting store on Linux, set another helper in the local file below.
+	helper =
+	helper = "!f() { if [ \"$(uname -s)\" = Darwin ]; then git credential-osxkeychain \"$@\"; else git credential-cache \"$@\"; fi; }; f"
 [core]
 	editor = vim -X
 	# delta: one unified view, removed lines on red and added on green, with the
@@ -40,3 +45,7 @@
 	unstage = reset HEAD --
 [credential "https://git.heroku.com"]
 	helper = !heroku git:credentials
+# Per-machine settings, outside the repo; git skips it when it doesn't exist.
+# Last, so it wins over everything above.
+[include]
+	path = ~/.config/dotfiles/gitconfig.local

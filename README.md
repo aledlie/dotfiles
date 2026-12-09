@@ -59,6 +59,18 @@ echo 'export CODE_DIR="$HOME/src"' >> ~/.config/dotfiles/local.sh
 The `cdcode` and other project aliases, and `GOPATH`, are built from it. A value
 already in the environment is kept when the local file doesn't set it.
 
+Git settings for one machine go in `~/.config/dotfiles/gitconfig.local`, which
+`gitconfig` includes last, so it wins. Git credentials go to the macOS keychain
+on macOS and to git's in-memory cache (15 minutes) elsewhere. For a lasting
+store on Linux, replace the helper there; the empty line clears the default.
+For example, with `git-credential-libsecret` installed:
+
+```ini
+[credential]
+	helper =
+	helper = libsecret
+```
+
 ## Make targets
 
 | Target             | What it does                                                        |
@@ -145,11 +157,14 @@ to `OBTOOL_API_KEY`). The mappings live in `_DOPPLER_SECRET_ALIASES` in
 ## Dependencies
 
 - **Required:** git, zsh or bash
-- **Recommended (macOS):** Homebrew, vim, tmux
+- **Recommended:** vim, tmux, and on macOS Homebrew. Homebrew is found at
+  `/opt/homebrew`, `/usr/local` or `/home/linuxbrew/.linuxbrew`.
 - **Optional:** each one is used if it is installed and skipped if not
   - Doppler CLI and `jq` for secrets. The bash helpers also need bash 4 or later.
   - mise (Node, Python and other language runtimes), chruby, direnv, zoxide, fzf (0.48 or later)
   - GNU coreutils, for colored `ls` on macOS
+  - On Linux, a clipboard tool for tmux copy mode: wl-copy (Wayland), xclip or
+    xsel. Without one, tmux still sends the copy to the terminal (OSC 52).
   - [delta](https://github.com/dandavison/delta), the git pager and `git add -p`
     filter set in `gitconfig`. Without it git falls back to `less`.
   - shellcheck, for `make lint` and ALE in vim

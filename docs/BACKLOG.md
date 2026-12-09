@@ -2,11 +2,11 @@
 
 ## Open Items
 
-### High (P2)
+### Medium (P3)
 
-- **Work through the 2026-12-08 review findings** — 3 open items in
-  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (25 of 28 fixed 2026-12-09), all
-  Linux portability (osxkeychain, pbcopy, `/opt/homebrew` paths).
+- **Test the Linux paths on a Linux machine** — the 2026-12-08 review is fully
+  fixed, but items 8–10 (git credential helper, tmux clipboard, Homebrew and
+  chruby lookup) were only exercised on macOS with stand-in tools.
 
 ### Low (P4)
 
