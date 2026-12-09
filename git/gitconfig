@@ -13,6 +13,10 @@
 	default = current
 [pull]
 	rebase = false
+[diff]
+	tool = vimdiff
+[difftool]
+	prompt = false
 [alias]
 	st = status
 	co = checkout
