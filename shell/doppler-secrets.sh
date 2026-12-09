@@ -218,7 +218,7 @@ _rebuild_doppler_all_secrets() { :; }
 # dies with that subshell and the parent still holds nothing. Reading N secrets
 # that way costs N fetches — measured 831ms for three, against 327ms for one
 # `_doppler_ensure_cache` followed by the same three. Call this function once up
-# front if a script reads more than one secret; zsh/zshrc does exactly that.
+# front if a script reads more than one secret; zshrc's claude() does exactly that.
 _doppler_ensure_cache() {
   [ -n "${_DOPPLER_LOAD_ATTEMPTED:-}" ] && return 0
   _DOPPLER_LOAD_ATTEMPTED=1

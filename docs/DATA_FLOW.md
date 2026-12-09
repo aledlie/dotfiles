@@ -30,7 +30,7 @@ new shell
    │           aliases → tool init (pyenv/direnv) → doppler-secrets → functions
    │
    └─ zsh only: zshrc (interactive) + zprofile (login)
-         completion, history, prompt; re-alias GITHUB_TOKEN for github MCP
+         completion, history, prompt; claude() wrapper (GitHub token, claude only)
 ```
 
 ### Secret access (runtime)
@@ -45,6 +45,10 @@ doppler-secrets.sh only defines helpers at shell start; it makes no network
 call. The first read by `secret`/`doppler_get` (via `_doppler_ensure_cache`)
 fetches the default project/config into the in-memory `DOPPLER_CACHE`, and later
 reads hit that cache. Secrets are never written to disk or committed.
+No secret is exported at shell start. A tool that needs one in its environment
+gets it for one run: `with_secrets VAR[=KEY] -- cmd` (zsh) exports inside a
+subshell and leaves a missing or empty secret unset; `claude` is wrapped the same
+way for the github MCP plugin's `GITHUB_PERSONAL_ACCESS_TOKEN`.
 (`load_doppler_cache` needs bash 4+ for associative arrays; on older bash it
 prints an error, so use zsh or a Homebrew bash.)
 
@@ -122,11 +126,11 @@ Terminal starts → exec zsh
   │
   ├─ .zshrc (interactive shells only)
   │  │
-  │  ├─ Zsh options (AUTO_CD, CORRECT_ALL, AUTO_LIST, HIST_*, etc.)
+  │  ├─ Zsh options (AUTO_CD, CORRECT, AUTO_LIST, HIST_*, etc.)
   │  ├─ Setup completions (compinit; full audit at most once per 24h)
   │  ├─ Source dart-cli-completion
   │  ├─ Source $SHELL_DIR/zsh/prompt.zsh (custom prompt with git info; from repo)
-  │  ├─ Export GITHUB_PERSONAL_ACCESS_TOKEN / HF_TOKEN from Doppler cache
+  │  ├─ Define claude() wrapper: GITHUB_PERSONAL_ACCESS_TOKEN for that process only
   │  ├─ zoxide / fzf init (cached), mise activate, fnm env
   │  └─ Re-hoist pyenv shims (path_helper demotes zshenv PATH in login shells)
   │

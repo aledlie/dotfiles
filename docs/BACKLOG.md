@@ -4,10 +4,10 @@
 
 ### High (P2)
 
-- **Work through the 2026-12-08 review findings** — 22 open items in
-  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (6 of 28 fixed 2026-12-09), led by secrets exported to
-  every child process from zshrc, empty-string exports when Doppler is missing,
-  and navigator bindings taking C-h/j/k/l from shells and Claude Code panes.
+- **Work through the 2026-12-08 review findings** — 20 open items in
+  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (8 of 28 fixed 2026-12-09), led by a
+  pipx default Python that may not exist, `doppler_get` returning only defaults on
+  `/bin/bash` 3.2, and navigator bindings taking C-h/j/k/l from shells and Claude Code panes.
   Items 16, 18 and 27 duplicate entries below.
 
 ### Medium (P3)

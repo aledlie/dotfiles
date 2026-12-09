@@ -82,6 +82,48 @@ doppler_export() {
   fi
 }
 
+# Run ONE command with the named secrets in its environment, and nowhere else.
+# Usage: with_secrets VAR[=DOPPLER_KEY] [...] -- command [args...]
+#   with_secrets HF_TOKEN -- python train.py
+#   with_secrets GITHUB_PERSONAL_ACCESS_TOKEN=GITHUB_TOKEN -- some-mcp-server
+# VAR without =KEY resolves through the alias table, like `secret`. The command
+# runs in a subshell, so the exports die with it; functions and aliases-as-
+# functions work, unlike `env`. A secret that is missing or empty is left unset
+# (with a warning) rather than exported as "": tools treat the two differently.
+# A VAR already set in this shell is passed through as is.
+with_secrets() {
+  local -a specs
+  while (( $# )) && [[ "$1" != -- ]]; do specs+=("$1"); shift; done
+  if [[ "$1" != -- ]] || (( $# < 2 )); then
+    printf 'usage: with_secrets VAR[=DOPPLER_KEY] [...] -- command [args...]\n' >&2
+    return 2
+  fi
+  shift
+  local spec var key
+  for spec in "${specs[@]}"; do
+    var="${spec%%=*}"
+    key="${spec#*=}"
+    if ! _is_valid_identifier "$var" || ! _is_valid_identifier "$key"; then
+      printf 'with_secrets: invalid identifier: %s\n' "$spec" >&2
+      return 2
+    fi
+  done
+  _doppler_ensure_cache
+  (
+    for spec in "${specs[@]}"; do
+      var="${spec%%=*}"
+      [[ -n "${(P)var}" ]] && { export "$var"; continue; }
+      if [[ "$spec" == *=* ]]; then key="${spec#*=}"; else key="${_DOPPLER_SECRET_NAMES[$var]:-$var}"; fi
+      if [[ -n "${DOPPLER_CACHE[$key]}" ]]; then
+        export "$var"="${DOPPLER_CACHE[$key]}"
+      else
+        printf 'with_secrets: %s not found; leaving %s unset\n' "$key" "$var" >&2
+      fi
+    done
+    "$@"
+  )
+}
+
 # Export all cached secrets (backward-compat escape hatch)
 # Exports each Doppler key under its env alias if one exists, otherwise under its own name.
 doppler_export_all() {

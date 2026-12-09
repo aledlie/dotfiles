@@ -42,37 +42,35 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 # Load zsh prompt customization (from the repo, matching bashrc)
 [[ -f "$SHELL_DIR/zsh/prompt.zsh" ]] && source "$SHELL_DIR/zsh/prompt.zsh"
 
-# Warm the Doppler cache once, in THIS shell, before the two reads below.
-# `secret` populates it lazily, but each $(...) below is a subshell: the fetch
-# would happen inside the fork and die with it, so both reads would pay their own
-# network round-trip and the parent would still hold nothing. One call here keeps
-# an interactive shell at exactly one fetch — the same as the old eager load —
-# while non-interactive shells, which never reach zshrc, pay none.
-_doppler_ensure_cache
+# Secrets are NOT exported here. An export in zshrc reaches every process this
+# shell starts (and forces a Doppler fetch at every shell start); instead each
+# tool that needs one gets it for that one run via `with_secrets`
+# (shell/zsh/doppler-secrets.zsh):
+#   with_secrets HF_TOKEN -- python script.py
+#   with_secrets AGENTMAIL_API_KEY -- <tool>
+#   with_secrets LLM_JUDGE_ANTHROPIC_KEY XAI_API_KEY -- <judge run>
+# LLM_JUDGE_ANTHROPIC_KEY is deliberately never ANTHROPIC_API_KEY: Claude Code
+# reads that name and would switch off its subscription login onto API billing.
+# Hooks never need these: CLAUDE_CODE_SUBPROCESS_ENV_SCRUB strips credentials
+# from them, and the detached judge resolves its keys from Doppler
+# (~/.claude/README.md § Hook environment).
 
-# Re-alias our Doppler GITHUB_TOKEN to the name the upstream github MCP plugin requires.
-export GITHUB_PERSONAL_ACCESS_TOKEN="${GITHUB_PERSONAL_ACCESS_TOKEN:-$(secret GITHUB_TOKEN 2>/dev/null || gh auth token 2>/dev/null)}"
-
-# Hugging Face Hub token from Doppler (silences huggingface_hub auth warnings).
-export HF_TOKEN="${HF_TOKEN:-$(secret HF_TOKEN 2>/dev/null)}"
-
-# AgentMail API key from Doppler.
-export AGENTMAIL_API_KEY="${AGENTMAIL_API_KEY:-$(secret AGENTMAIL_API_KEY 2>/dev/null)}"
-
-# LLM-as-Judge key from Doppler. Deliberately NOT exported as ANTHROPIC_API_KEY:
-# that name is also read by Claude Code itself, and setting it would switch the
-# CLI off its subscription login onto API-key billing. For judge runs started
-# from this shell, which read the env first. Hooks never receive it:
-# CLAUDE_CODE_SUBPROCESS_ENV_SCRUB strips credentials from them, and the detached
-# judge resolves the same name from Doppler (~/.claude/README.md § Hook environment).
-export LLM_JUDGE_ANTHROPIC_KEY="${LLM_JUDGE_ANTHROPIC_KEY:-$(secret LLM_JUDGE_ANTHROPIC_KEY 2>/dev/null)}"
-
-# xAI key from Doppler, for the LLM-as-Judge cross-family arm (AA3 Gate 3b:
-# does a judge sharing the primary model's family still detect bad output?).
-# Unprefixed name is safe here — nothing else in this environment reads it — and
-# the judge accepts LLM_JUDGE_XAI_KEY first if you ever need to scope it.
-# Like the key above, it reaches shell-started judge runs only, not hooks.
-export XAI_API_KEY="${XAI_API_KEY:-$(secret XAI_API_KEY 2>/dev/null)}"
+# The upstream github MCP plugin reads GITHUB_PERSONAL_ACCESS_TOKEN from the
+# environment of the `claude` that launches it, so give it to `claude` only:
+# Doppler's GITHUB_TOKEN first, then `gh auth token`. Left unset if neither has one.
+claude() {
+  if [[ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ]]; then
+    local _gh_token
+    _doppler_ensure_cache   # in this shell: a fetch inside $(...) would die with it
+    _gh_token="$(secret GITHUB_TOKEN 2>/dev/null)"
+    [[ -n "$_gh_token" ]] || _gh_token="$(gh auth token 2>/dev/null)"
+    if [[ -n "$_gh_token" ]]; then
+      GITHUB_PERSONAL_ACCESS_TOKEN="$_gh_token" command claude "$@"
+      return
+    fi
+  fi
+  command claude "$@"
+}
 
 # AA3 Gate 3b collection: all meta-eval arms from one session population.
 # Same-family arm = the primary judge's model; cross-family arms = grok-4.3

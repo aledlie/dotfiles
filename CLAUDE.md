@@ -54,8 +54,11 @@ startup, and runtime secret access. Conventions that follow from it are below.
   safe to run on partially-installed systems.
 - `common.sh` loads aliases, functions and tool hooks only in interactive/login shells;
   scripts get PATH, exports and Doppler helpers. Tests force full mode with `DOTFILES_FULL_INIT=1`.
-- zsh-only secret helpers (`secret`, `doppler_export`) live in `shell/zsh/doppler-secrets.zsh`;
-  bash gets only the cache/getter helpers from `shell/doppler-secrets.sh`.
+- zsh-only secret helpers (`secret`, `doppler_export`, `with_secrets`) live in
+  `shell/zsh/doppler-secrets.zsh`; bash gets only the cache/getter helpers from
+  `shell/doppler-secrets.sh`.
+- Never `export` a secret from zshrc: every child process would inherit it. Scope it
+  to the tool with `with_secrets VAR -- cmd`, or a wrapper like `claude()` in zshrc.
 - Generated caches live outside the repo in `$DOTFILES_CACHE_DIR`
   (`~/.cache/dotfiles`): `dircolors.sh`, `pyenv-init.*.sh`, tput colors. Regenerated
   when the source file is newer — stale-cache bugs look like stale shell config.
