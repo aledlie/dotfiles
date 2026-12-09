@@ -15,6 +15,9 @@ case $- in *i*|*l*) _dotfiles_full=1 ;; esac
 # ---------- per-machine overrides ----------
 # Sourced before the defaults below, so its values win. Must parse in bash and
 # zsh; plain exports, no secrets. DOTFILES_LOCAL overrides the path.
+# zsh presets HISTSIZE=30 SAVEHIST=0, which `${VAR:-default}` can't tell from a
+# local.sh value; clear them so only local.sh's count (zsh keeps them special).
+unset HISTSIZE HISTFILESIZE SAVEHIST
 _dotfiles_local="${DOTFILES_LOCAL:-${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/local.sh}"
 [ -f "$_dotfiles_local" ] && . "$_dotfiles_local"
 unset _dotfiles_local
@@ -33,7 +36,8 @@ export SENTRY_ORG_SLUG="${SENTRY_ORG_SLUG:-integrity-jq}"
 export LANG="${LANG:-en_US.UTF-8}"
 export EDITOR="${EDITOR:-vim}"
 export VISUAL="${VISUAL:-$EDITOR}"
-export HISTSIZE=50000 HISTFILESIZE=100000 SAVEHIST=50000
+export HISTSIZE="${HISTSIZE:-50000}" HISTFILESIZE="${HISTFILESIZE:-100000}" \
+  SAVEHIST="${SAVEHIST:-50000}"
 export DOTFILES_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"
 [ -d "$DOTFILES_CACHE_DIR" ] || mkdir -p "$DOTFILES_CACHE_DIR"
 # Mirrors mise's own data-dir resolution; not exported.
