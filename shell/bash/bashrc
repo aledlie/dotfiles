@@ -42,11 +42,17 @@ shopt -s cdspell           # autocorrect typos in path names when using cd
 
 # Load custom prompt
 [[ -f "$SHELL_DIR/bash/prompt.bash" ]] && source "$SHELL_DIR/bash/prompt.bash"
-unset -f _dotfiles_cache   # common.sh leaves it for the per-shell rc files
 
 # fzf key bindings + completion (Ctrl-R, Ctrl-T, Alt-C). `fzf --bash` (fzf >= 0.48)
-# emits them directly, matching zshrc's `fzf --zsh`; no ~/.fzf.bash install step.
-command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
+# emits them directly; no ~/.fzf.bash install step. Cached like zshrc's
+# `fzf --zsh`: rebuilt when the fzf binary or this file changes.
+_fzf_bin="$(type -P fzf || true)"
+if [[ -n "$_fzf_bin" ]] && declare -F _dotfiles_cache >/dev/null &&
+   _dotfiles_cache fzf-init.bash "$_fzf_bin" "$SHELL_DIR/bash/bashrc" -- "$_fzf_bin" --bash; then
+  source "$DOTFILES_CACHE_DIR/fzf-init.bash"
+fi
+unset _fzf_bin
+unset -f _dotfiles_cache   # common.sh leaves it for the per-shell rc files
 
 # mise: real tool dirs ahead of the shims common.sh put on PATH, plus per-directory
 # versions on cd. Not cached, for the same reason as in zshrc.
