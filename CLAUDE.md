@@ -52,6 +52,8 @@ startup, and runtime secret access. Conventions that follow from it are below.
   (destructive, to make room for symlinks). Both skip symlinks already pointing into repo.
 - `make clean` only removes symlinks whose `readlink` resolves into `$DOTFILES_DIR` —
   safe to run on partially-installed systems.
+- `common.sh` loads aliases, functions and tool hooks only in interactive/login shells;
+  scripts get PATH, exports and Doppler helpers. Tests force full mode with `DOTFILES_FULL_INIT=1`.
 - zsh-only secret helpers (`secret`, `doppler_export`) live in `shell/zsh/doppler-secrets.zsh`;
   bash gets only the cache/getter helpers from `shell/doppler-secrets.sh`.
 - Generated caches live outside the repo in `$DOTFILES_CACHE_DIR`
@@ -68,4 +70,4 @@ Run one file directly: `bash tests/test-symlinks.sh`.
 
 **`make test-syntax` reads a hardcoded file list in the Makefile, not a glob** — a new
 shell file gets no syntax coverage until it is added there. (`git/git-prompt.sh` is
-excluded on purpose: vendored dupstream.)
+excluded on purpose: vendored upstream.)
