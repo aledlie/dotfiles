@@ -40,10 +40,20 @@ prettier, `tsserver` from TypeScript 5).
 
 ### Per-machine settings
 
+Put machine-specific settings in `~/.config/dotfiles/local.sh`. It lives outside
+the repo, so no clone, `git clean` or `make clean` touches it. `common.sh` sources
+it in every bash and zsh shell, scripts included, before setting its own
+defaults. Keep it to plain `export` lines that parse in both shells, and no
+secrets: every child process inherits them (see [Secrets](#secrets-doppler)).
+
+```bash
+mkdir -p ~/.config/dotfiles
+echo 'export CODE_DIR="$HOME/src"' >> ~/.config/dotfiles/local.sh
+```
+
 `CODE_DIR` is the root of your project checkouts (default `~/Developer/code`).
-The `cdcode` and other project aliases, and `GOPATH`, are built from it. To change it, set
-`CODE_DIR` in the environment the shell starts from; `common.sh` keeps a value
-that is already set. There is no local override file.
+The `cdcode` and other project aliases, and `GOPATH`, are built from it. A value
+already in the environment is kept when the local file doesn't set it.
 
 ## Make targets
 

@@ -27,7 +27,7 @@ new shell
    │     resolves DOTFILES_DIR + SHELL_DIR
    │     │
    │     └─ source common.sh                # shared setup
-   │           platform detect ($PLATFORM) → PATH → OTEL/Sentry env → cache dir →
+   │           platform detect ($PLATFORM) → local.sh → PATH → OTEL/Sentry env → cache dir →
    │           aliases → tool init (direnv) → doppler-secrets → functions
    │
    └─ zsh only: zprofile (login) + zshrc (interactive)
@@ -108,6 +108,8 @@ Terminal starts → exec zsh
   │     ├─ Pick load mode: full for interactive or login shells (or
   │     │    DOTFILES_FULL_INIT=1), environment-only otherwise. Steps marked
   │     │    [full] below are skipped in scripts and `zsh -c`
+  │     ├─ Source ~/.config/dotfiles/local.sh if present (per-machine
+  │     │    overrides such as CODE_DIR; outside the repo; DOTFILES_LOCAL renames it)
   │     ├─ _dotfiles_hoist_path: prepend ~/.local/bin, pub-cache, cargo, GOPATH,
   │     │    Homebrew (`brew shellenv`, shared by bash and zsh), mise shims
   │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
