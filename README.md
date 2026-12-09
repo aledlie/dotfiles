@@ -16,9 +16,34 @@ exec zsh              # start a fresh shell
   conflicting file into `~/.dotfiles.backup/<timestamp>-<pid>/`. Run `make backup`
   first if you also want a copy that leaves the originals in place.
 - **Re-running is safe.** Links that already point into the repo are skipped.
-- **Vim plugins are not in the repo.** Open vim and run `:PlugInstall`.
+- **Vim plugins are not in the repo.** Open vim and run `:PlugInstall` (see
+  [Vim plugins](#vim-plugins)).
 - **The repo can live anywhere.** The shell works out its location from the
   symlinks. To install from somewhere else, run `DOTFILES_DIR=/path make install`.
+
+### Vim plugins
+
+vim-plug itself is committed (`vim/vim/autoload/plug.vim`); the plugins are not.
+They install into `vim/plugin/` inside the repo, which is gitignored:
+
+```bash
+vim +PlugInstall +qall    # first install, and after adding a Plug line
+vim +PlugUpdate +qall     # update
+vim +PlugClean +qall      # remove plugins no longer listed in vimrc
+```
+
+Until the first `:PlugInstall`, vim starts without them. Some plugins need
+outside tools: fzf.vim uses Homebrew's fzf when it is there, and otherwise
+vim-plug downloads its own; tagbar needs universal-ctags; ALE runs whichever
+linters are on PATH or in a project's `node_modules/.bin` (shellcheck, eslint,
+prettier, `tsserver` from TypeScript 5).
+
+### Per-machine settings
+
+`CODE_DIR` is the root of your project checkouts (default `~/Developer/code`).
+The `cdcode` and other project aliases, and `GOPATH`, are built from it. To change it, set
+`CODE_DIR` in the environment the shell starts from; `common.sh` keeps a value
+that is already set. There is no local override file.
 
 ## Make targets
 
@@ -30,6 +55,7 @@ exec zsh              # start a fresh shell
 | `make test`        | `test-syntax` followed by `test-suite`                              |
 | `make test-syntax` | `bash -n` / `zsh -n` over the shell files listed in the Makefile    |
 | `make test-suite`  | Run every `tests/test-*.sh`                                         |
+| `make lint`        | shellcheck (warnings and errors) over the bash files; not part of `make test` |
 
 ## Layout
 
@@ -110,6 +136,10 @@ to `OBTOOL_API_KEY`). The mappings live in `_DOPPLER_SECRET_ALIASES` in
   - Doppler CLI and `jq` for secrets. The bash helpers also need bash 4 or later.
   - mise (Node, Python and other language runtimes), chruby, direnv, zoxide, fzf (0.48 or later)
   - GNU coreutils, for colored `ls` on macOS
+  - [delta](https://github.com/dandavison/delta), the git pager and `git add -p`
+    filter set in `gitconfig`. Without it git falls back to `less`.
+  - shellcheck, for `make lint` and ALE in vim
+  - universal-ctags (vim's tagbar); eslint, prettier and TypeScript 5 (ALE)
 
 ## More
 
