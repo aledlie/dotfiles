@@ -27,8 +27,8 @@ new shell
    │     resolves DOTFILES_DIR + SHELL_DIR
    │     │
    │     └─ source common.sh                # shared setup
-   │           local.sh → aliases → doppler-secrets → OTEL → functions → platform →
-   │           Sentry env → PATH → cache dir → tool init (direnv)
+   │           local.sh → platform → Sentry env → cache dir → PATH →
+   │           doppler-secrets → OTEL → [full] functions, aliases, tool init (direnv)
    │
    └─ zsh only: zprofile (login) + zshrc (interactive)
          zprofile: re-hoist PATH after macOS path_helper
@@ -110,22 +110,22 @@ Terminal starts → exec zsh
   │     ├─ Source ~/.config/dotfiles/local.sh if present (per-machine
   │     │    overrides; outside the repo; DOTFILES_LOCAL renames it), then
   │     │    default CODE_DIR
-  │     ├─ [full] Source aliases.sh
-  │     ├─ Source doppler-secrets.sh → exports Doppler project names and
-  │     │    defines helpers; secrets are fetched lazily on first read
-  │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
-  │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
-  │     │    the OBTOOL API key at most once an hour
-  │     ├─ [full] Source functions.sh
-  │     ├─ [full] Source git-prompt.sh with git settings
-  │     ├─ Detect $PLATFORM (macos/linux, from $OSTYPE)
+  │     ├─ Detect $PLATFORM (macos/linux; $OSTYPE, else uname)
   │     ├─ Export Sentry org settings (defaults; local.sh may override)
   │     ├─ Export shell quality-of-life (LANG, EDITOR, VISUAL; history sizes
   │     │    come only from local.sh)
+  │     ├─ Create $DOTFILES_CACHE_DIR (~/.cache/dotfiles)
   │     ├─ _dotfiles_hoist_path: prepend ~/.local/bin, pub-cache,
   │     │    Homebrew (`brew shellenv` from /opt/homebrew, /usr/local or
   │     │    Linuxbrew, first found; shared by bash and zsh), mise shims
-  │     ├─ Create $DOTFILES_CACHE_DIR (~/.cache/dotfiles)
+  │     ├─ Source doppler-secrets.sh (after the hoist, so doppler and jq are
+  │     │    found) → exports Doppler project names and defines helpers;
+  │     │    secrets are fetched lazily on first read
+  │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
+  │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
+  │     │    the OBTOOL API key at most once an hour
+  │     ├─ [full] Source functions.sh, aliases.sh
+  │     ├─ [full] Source git-prompt.sh with git settings
   │     ├─ [full] Setup ls colors and load dircolors (cached)
   │     └─ [full] Setup direnv hook (cached)
   │

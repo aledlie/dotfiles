@@ -35,9 +35,6 @@ export DOTFILES_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"
 # mise's data dir; kept (unexported) for zprofile's re-run of the PATH hoist.
 _dotfiles_mise_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
 
-[ -f "$SHELL_DIR/doppler-secrets.sh" ] && . "$SHELL_DIR/doppler-secrets.sh"
-[ -f "$SHELL_DIR/otel.sh" ] && . "$SHELL_DIR/otel.sh"
-
 # ---------- PATH ----------
 # Prepend $1, removing any existing copies.
 _path_prepend() {
@@ -75,6 +72,10 @@ _dotfiles_hoist_path() {
   _path_prepend "$_dotfiles_mise_dir/shims"
 }
 _dotfiles_hoist_path
+
+# After the hoist: doppler-secrets.sh looks up doppler and jq on PATH.
+[ -f "$SHELL_DIR/doppler-secrets.sh" ] && . "$SHELL_DIR/doppler-secrets.sh"
+[ -f "$SHELL_DIR/otel.sh" ] && . "$SHELL_DIR/otel.sh"
 
 # ---------- interactive/login only ----------
 # Scripts stop here: PATH, exports and Doppler helpers only.

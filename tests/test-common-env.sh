@@ -79,6 +79,10 @@ if [ -d "$_mise_shims" ]; then
   _check "mise shims precede homebrew" '[ "${PATH%%"$_mise_shims"*}" != "$PATH" ] && case "${PATH%%"$_mise_shims"*}" in *homebrew*) false ;; *) true ;; esac'
 fi
 
+# doppler-secrets.sh runs after the PATH hoist, so a bare starting PATH still
+# finds doppler and jq when brew/mise provide them (zsh -f: skip ~/.zshenv).
+_dop=$(env PATH=/usr/bin:/bin "$_SH" ${ZSH_VERSION:+-f} -c '. "$DOTFILES_DIR/shell/common.sh"; command -v doppler >/dev/null && command -v jq >/dev/null && echo "${_DOPPLER_CACHE_CHECKED:-unset}"' 2>/dev/null)
+_check "doppler block runs from a bare PATH" '[ -z "$_dop" ] || [ "$_dop" = 1 ]'
 
 # _path_prepend removes every copy, adjacent ones included (review item 24)
 _pp=$(mktemp -d)
