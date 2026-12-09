@@ -47,3 +47,7 @@ shopt -s cdspell           # autocorrect typos in path names when using cd
 # fzf key bindings + completion (Ctrl-R, Ctrl-T, Alt-C). `fzf --bash` (fzf >= 0.48)
 # emits them directly, matching zshrc's `fzf --zsh`; no ~/.fzf.bash install step.
 command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
+
+# mise: real tool dirs ahead of the shims common.sh put on PATH, plus per-directory
+# versions on cd. Not cached, for the same reason as in zshrc.
+command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"

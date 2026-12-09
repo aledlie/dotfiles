@@ -69,7 +69,7 @@ fi
 # Enable aliases to be sudo'ed
 alias sudo='sudo '
 
-# Python: defer to pyenv shims (set up in common.sh) instead of pinning a version.
+# Python: defer to mise (shims set up in common.sh) instead of pinning a version.
 
 # Navigation
 alias ..='cd ..'

@@ -17,7 +17,7 @@ esac
 # change meaning inside them. Interactive and login shells get the full setup;
 # any other shell gets only the environment (PATH, exports, the nvm stub and
 # Doppler helpers) and skips aliases, prompt support, shell functions and the
-# pyenv/direnv/chruby hooks. This is the same interactive-or-login rule
+# direnv/chruby hooks. This is the same interactive-or-login rule
 # bash/bashrc applies before sourcing this file at all.
 # Set DOTFILES_FULL_INIT=1 before sourcing to force the full setup (the tests do).
 _dotfiles_full="${DOTFILES_FULL_INIT:-}"
@@ -32,7 +32,7 @@ fi
 
 # ---------- PATH ----------
 # Laid down here, before everything below that resolves a tool through PATH: the
-# GNU-ls probe, dircolors, pyenv and direnv all do. bash/bash_profile used to
+# GNU-ls probe, dircolors and direnv all do. bash/bash_profile used to
 # hoist Homebrew itself for exactly that reason, before sourcing bashrc; doing it
 # here instead means bash and zsh share one implementation rather than two.
 
@@ -67,16 +67,19 @@ _dotfiles_hoist_path() {
   # as PATH, so it is evaluated rather than hand-prepended — but it spawns brew and
   # costs ~71ms, and this function is deliberately re-run on macOS login shells.
   # So: evaluate once, then reposition the bin dirs cheaply on every later call.
-  # Must precede the pyenv shims below — brew ships its own python3, and this
-  # machine needs pyenv-built interpreters (brew's are broken by the libexpat ABI
+  # Must precede the mise shims below — brew ships its own python3, and this
+  # machine needs mise-built interpreters (brew's are broken by the libexpat ABI
   # on macOS 26).
   if [ -z "${HOMEBREW_PREFIX:-}" ] && [ -x /opt/homebrew/bin/brew ]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
   fi
   _path_prepend "${HOMEBREW_PREFIX:-/opt/homebrew}/sbin"
   _path_prepend "${HOMEBREW_PREFIX:-/opt/homebrew}/bin"
-  _path_prepend "$PYENV_ROOT/bin"
-  _path_prepend "$PYENV_ROOT/shims"
+  # mise shims: every mise tool (python, node, go, ...) in every shell, scripts
+  # and `zsh -c` included. Interactive shells also run `mise activate` (zshrc,
+  # bashrc), which puts the real install dirs ahead of these, so the shims only
+  # serve shells that never activate.
+  _path_prepend "$_dotfiles_mise_dir/shims"
 }
 
 export RUSTUP_HOME="$HOME/.rustup"
@@ -85,7 +88,9 @@ export CARGO_HOME="$HOME/.cargo"
 # before this file is sourced; aliases.sh and GOPATH both derive from it.
 export CODE_DIR="${CODE_DIR:-$HOME/Developer/code}"
 export GOPATH="$CODE_DIR/go"
-export PYENV_ROOT="$HOME/.pyenv"
+# mise's data dir, as mise itself resolves it. Not exported: mise reads
+# MISE_DATA_DIR, and this only mirrors it.
+_dotfiles_mise_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
 
 _dotfiles_hoist_path
 
@@ -104,7 +109,7 @@ export HISTSIZE=50000
 export HISTFILESIZE=100000
 export SAVEHIST=50000
 
-# Cache dir for expensive shell-init evaluations (dircolors, pyenv init, tput).
+# Cache dir for expensive shell-init evaluations (dircolors, direnv hook, tput).
 export DOTFILES_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"
 [[ -d "$DOTFILES_CACHE_DIR" ]] || mkdir -p "$DOTFILES_CACHE_DIR"
 
@@ -203,57 +208,21 @@ fi
 # if it exists, so a stale one inherited from a parent shell doesn't stick.
 if [ ! -x "${PIPX_DEFAULT_PYTHON:-}" ]; then
   unset PIPX_DEFAULT_PYTHON
-  _mise_py="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/installs/python/latest/bin/python3"
+  _mise_py="$_dotfiles_mise_dir/installs/python/latest/bin/python3"
   [ -x "$_mise_py" ] && export PIPX_DEFAULT_PYTHON="$_mise_py"
   unset _mise_py
 fi
 
-# Python via pyenv (PYENV_ROOT and the shims are set up in the PATH section above).
-# Scripts need only the shims, which are on PATH in every shell; `pyenv init`
-# adds the `pyenv` shell function (for `pyenv shell`), so it is interactive/login only.
-if [ -n "$_dotfiles_full" ] && command -v pyenv >/dev/null 2>&1; then
-  _pyenv_shell=""
-  [[ -n "${ZSH_VERSION:-}" ]] && _pyenv_shell="zsh"
-  [[ -n "${BASH_VERSION:-}" ]] && _pyenv_shell="bash"
-  if [[ -n "$_pyenv_shell" ]]; then
-    _pyenv_bin="$(command -v pyenv)"
-    _pyenv_cache="$DOTFILES_CACHE_DIR/pyenv-init.$_pyenv_shell.sh"
-    # Regenerate when the pyenv binary changes, OR when this file does. The flags
-    # below are baked into the generated output, so editing them has to invalidate
-    # the cache; keying on the binary alone would leave a stale cache silently in
-    # place across exactly that kind of change.
-    if [[ ! -s "$_pyenv_cache" || "$_pyenv_bin" -nt "$_pyenv_cache" \
-          || "$SHELL_DIR/common.sh" -nt "$_pyenv_cache" ]]; then
-      # --no-rehash: `pyenv init -` emits `command pyenv rehash`, which rebuilds
-      # every shim on each shell start — 66ms of this block's 79.5ms, 83% of it.
-      # Rehash is only needed after a new interpreter or a package that installs a
-      # console script, and `pyenv install` rehashes on its own.
-      #
-      # TRADE-OFF: after `pip install` of something with an entry point, its shim
-      # will not exist until you run `pyenv rehash` yourself.
-      #
-      # This also replaces a grep that stripped the same line, but only when the
-      # shims dir was unwritable — warning suppression that left the 66ms in place
-      # whenever it was writable, which is the normal case and was so here.
-      _pyenv_init_out="$(pyenv init - --no-rehash "$_pyenv_shell")"
-      printf '%s\n' "$_pyenv_init_out" > "$_pyenv_cache"
-      unset _pyenv_init_out
-    fi
-    source "$_pyenv_cache"
-    unset _pyenv_bin _pyenv_cache
-  fi
-  unset _pyenv_shell
-fi
-
-# direnv hook, cached like dircolors and pyenv init above — `direnv hook <shell>`
-# spawns direnv (~7ms) to emit text that only changes when direnv itself does.
-# Keyed on the binary's mtime, the same invalidation pyenv-init uses.
+# direnv hook, cached like dircolors above — `direnv hook <shell>` spawns direnv
+# (~7ms) to emit text that only changes when direnv itself does. Keyed on the
+# binary's mtime.
 #
 # The generated hook hard-codes the absolute path of the direnv that produced it,
 # so a cache built against a different install would keep calling the old one.
-# Only one direnv exists here (/opt/homebrew/bin), and a brew upgrade rewrites the
-# binary and so invalidates this. If a second install ever appears on PATH, key
-# the cache on the resolved path rather than just its mtime.
+# When direnv comes from mise, `command -v` finds its shim, but direnv bakes in
+# its own real path — mise's stable installs/direnv/latest/direnv — so upgrades
+# keep working. If a second install ever appears on PATH, key the cache on the
+# resolved path rather than just its mtime.
 # The hook runs from the prompt, so only interactive/login shells install it.
 if [ -n "$_dotfiles_full" ] && command -v direnv >/dev/null 2>&1; then
   _direnv_shell=""

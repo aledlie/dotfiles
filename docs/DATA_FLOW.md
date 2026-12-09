@@ -28,7 +28,7 @@ new shell
    │     │
    │     └─ source common.sh                # shared setup
    │           platform detect ($PLATFORM) → PATH → OTEL/Sentry env → cache dir →
-   │           aliases → tool init (pyenv/direnv) → doppler-secrets → functions
+   │           aliases → tool init (direnv) → doppler-secrets → functions
    │
    └─ zsh only: zprofile (login) + zshrc (interactive)
          zprofile: re-hoist PATH after macOS path_helper
@@ -109,7 +109,7 @@ Terminal starts → exec zsh
   │     │    DOTFILES_FULL_INIT=1), environment-only otherwise. Steps marked
   │     │    [full] below are skipped in scripts and `zsh -c`
   │     ├─ _dotfiles_hoist_path: prepend ~/.local/bin, pub-cache, cargo, GOPATH,
-  │     │    Homebrew (`brew shellenv`, shared by bash and zsh), pyenv bin + shims
+  │     │    Homebrew (`brew shellenv`, shared by bash and zsh), mise shims
   │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
   │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
   │     │    the OBTOOL API key at most once an hour
@@ -122,7 +122,6 @@ Terminal starts → exec zsh
   │     ├─ [full] Source git-prompt.sh with git settings (with file existence guard)
   │     ├─ Configure NVM (Node Version Manager, lazy stub)
   │     ├─ [full] Configure chruby (auto-switch, needs a terminal)
-  │     ├─ [full] Configure pyenv init (cached; shims are on PATH in every mode)
   │     ├─ [full] Setup direnv hook
   │     ├─ Source doppler-secrets.sh → exports Doppler project names and
   │     │    defines helpers; secrets are fetched lazily on first read
@@ -166,7 +165,8 @@ Terminal starts → exec bash -l
   │  ├─ source shell/common.sh   (same as Zsh common.sh setup above; must
   │  │                            precede prompt.bash, which reads DOTFILES_CACHE_DIR)
   │  ├─ Source $DOTFILES_DIR/shell/bash/prompt.bash (custom prompt; from repo)
-  │  └─ eval "$(fzf --bash)" (fuzzy finder)
+  │  ├─ eval "$(fzf --bash)" (fuzzy finder)
+  │  └─ eval "$(mise activate bash)" (real tool dirs ahead of the shims)
   │
   └─ Shell ready
 ```
