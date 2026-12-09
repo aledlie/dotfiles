@@ -126,7 +126,7 @@ TRACE()   { lwp-request -m TRACE   "$@"; }
 OPTIONS() { lwp-request -m OPTIONS "$@"; }
 
 # macOS specific aliases
-if [[ "$OSTYPE" == darwin* ]]; then
+if [ "$PLATFORM" = macos ]; then   # set by common.sh
     # Volume control
     alias stfu="osascript -e 'set volume output muted true'"
     alias pumpitup="osascript -e 'set volume 7'"
