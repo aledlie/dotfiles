@@ -70,10 +70,15 @@ if command -v doppler >/dev/null 2>&1; then
     printf 'doppler-secrets.sh: warning: doppler found but jq missing; project variables unavailable\n' >&2
   else
     _doppler_cache="$HOME/.cache/doppler-projects.txt"
-    mkdir -p "$(dirname "$_doppler_cache")" 2>/dev/null
+    [ -d "${_doppler_cache%/*}" ] || mkdir -p "${_doppler_cache%/*}" 2>/dev/null
+    _cache_time=0
 
     if [ -f "$_doppler_cache" ]; then
       while IFS= read -r _assignment; do
+        # First line records the refresh epoch, so the TTL check needs no stat.
+        case "$_assignment" in
+          '#refreshed='*) _cache_time=${_assignment#*=}; continue ;;
+        esac
         # Only accept well-formed DOPPLER_PROJECT_* rows — the cache file is
         # ordinary user-writable state; never export arbitrary NAME=VALUE
         # lines (a corrupt/tampered line could set PATH etc. in every shell).
@@ -87,12 +92,12 @@ if command -v doppler >/dev/null 2>&1; then
       done < "$_doppler_cache"
     fi
 
-    # Refresh cache in background (only if >1h old or missing)
-    # Skip if already checked this session to avoid repeated time/stat calls
+    # Refresh cache in background (only if >1h old or missing), once per shell.
+    # $EPOCHSECONDS (zshenv loads it) avoids a `date` fork where available.
     if [ -z "${_DOPPLER_CACHE_CHECKED:-}" ]; then
       _DOPPLER_CACHE_CHECKED=1
-      _cache_mtime=$(stat -f%m "$_doppler_cache" 2>/dev/null || stat -c%Y "$_doppler_cache" 2>/dev/null) || _cache_mtime=0
-      if [ "$(( ${EPOCHSECONDS:-$(date +%s)} - _cache_mtime ))" -gt "$_DOPPLER_CACHE_TTL_SECONDS" ]; then
+      case $_cache_time in ''|*[!0-9]*) _cache_time=0 ;; esac
+      if [ "$(( ${EPOCHSECONDS:-$(date +%s)} - _cache_time ))" -gt "$_DOPPLER_CACHE_TTL_SECONDS" ]; then
         # Background refresh; suppress job-control notifications.
         # `& disown` backgrounds + disowns in both bash and zsh. zsh's `&|`
         # would do the same in one token, but it's a *parse-time* syntax error
@@ -106,7 +111,7 @@ if command -v doppler >/dev/null 2>&1; then
             # starting mid-write could read a partial project list and keep it
             # for the rest of its session. rename(2) is atomic within a dir.
             _tmp_cache="$_doppler_cache.$$"
-            if printf '%s\n' "$_new_cache" > "$_tmp_cache" 2>/dev/null; then
+            if printf '#refreshed=%s\n%s\n' "${EPOCHSECONDS:-$(date +%s)}" "$_new_cache" > "$_tmp_cache" 2>/dev/null; then
               mv -f "$_tmp_cache" "$_doppler_cache" 2>/dev/null
             fi
             rm -f "$_tmp_cache" 2>/dev/null
@@ -116,7 +121,7 @@ if command -v doppler >/dev/null 2>&1; then
       fi
     fi
 
-    unset _assignment _doppler_cache _cache_mtime _new_cache
+    unset _assignment _doppler_cache _cache_time _new_cache
   fi
 fi
 

@@ -104,24 +104,17 @@ typeset -U path
 # the two were load-bearing.
 
 # ---------- interactive tool hooks ----------
-# zoxide and fzf print init code that only changes when the tool does, so it is
-# cached like direnv in common.sh: regenerated when the binary or this file
-# is newer than the cache. Written to a temp file first so a failed run never
-# leaves a truncated cache behind. ${commands[...]} resolves only real
-# executables — `command -v` would also match a same-named function or alias.
-_zsh_cached_init() {
-  local name=$1 bin=${commands[$2]}
-  shift
-  [[ -n $bin ]] || return 0
-  local cache="$DOTFILES_CACHE_DIR/$name-init.zsh"
-  if [[ ! -s $cache || $bin -nt $cache || $SHELL_DIR/zsh/zshrc -nt $cache ]]; then
-    "$@" >| "$cache.$$" && mv -f "$cache.$$" "$cache" || { rm -f "$cache.$$"; return 0; }
-  fi
-  source "$cache"
-}
-_zsh_cached_init zoxide zoxide init zsh   # `z <dir>` / `zi` — frecency cd
-_zsh_cached_init fzf fzf --zsh            # Ctrl-R history, Ctrl-T files, Alt-C cd (needs fzf >= 0.48)
-unfunction _zsh_cached_init
+# zoxide and fzf init code, cached by common.sh's _dotfiles_cache; also rebuilt
+# when this file changes. ${commands[...]} matches only real executables.
+if [[ -n ${commands[zoxide]} ]] &&
+   _dotfiles_cache zoxide-init.zsh $commands[zoxide] $SHELL_DIR/zsh/zshrc -- zoxide init zsh; then
+  source $DOTFILES_CACHE_DIR/zoxide-init.zsh   # `z <dir>` / `zi` — frecency cd
+fi
+if [[ -n ${commands[fzf]} ]] &&
+   _dotfiles_cache fzf-init.zsh $commands[fzf] $SHELL_DIR/zsh/zshrc -- fzf --zsh; then
+  source $DOTFILES_CACHE_DIR/fzf-init.zsh      # Ctrl-R, Ctrl-T, Alt-C (fzf >= 0.48)
+fi
+unfunction _dotfiles_cache
 
 # mise is NOT cached: `mise activate` bakes the current $PATH into its output as
 # a literal. Runs once per interactive shell (~5-10ms). Here rather than in

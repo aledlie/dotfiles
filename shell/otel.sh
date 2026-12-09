@@ -12,19 +12,22 @@ export OBTOOL_API_URL="https://api.integritystudio.ai"
 # the shipper reads ~/.claude/settings.json instead.
 export OTEL_EXPORTER_OTLP_ENDPOINT="${OTEL_EXPORTER_OTLP_ENDPOINT:-https://ingest.integritystudio.ai}"
 
-# Sync the OBTOOL API key, at most once an hour. Interactive shells only: this
-# file is sourced from zshenv too, and scripts shouldn't pay for a sync. Uses
-# `date +%s` (not zsh's $EPOCHSECONDS) so bash runs it as well.
+# Sync the OBTOOL API key at most once an hour, in interactive shells only. The
+# stamp holds the last sync's epoch, read with builtins (no stat fork);
+# $EPOCHSECONDS (zshenv loads it) avoids `date` where the shell has it.
 case $- in
   *i*)
     _stamp="$OTEL_CONFIG_DIR/.sync-obtool-key.stamp"
     _sync="$OTEL_CONFIG_DIR/scripts/otel/sync-obtool-key.sh"
     if [ -x "$_sync" ]; then
-      _mtime=$(stat -f%m "$_stamp" 2>/dev/null || stat -c%Y "$_stamp" 2>/dev/null) || _mtime=0
-      if [ $(( $(date +%s) - _mtime )) -gt 3600 ]; then
-        "$_sync" 2>/dev/null && touch "$_stamp"
+      _last=0
+      [ -r "$_stamp" ] && read -r _last < "$_stamp"
+      case $_last in ''|*[!0-9]*) _last=0 ;; esac
+      _now=${EPOCHSECONDS:-$(date +%s)}
+      if [ $(( _now - _last )) -gt 3600 ]; then
+        "$_sync" 2>/dev/null && printf '%s\n' "$_now" > "$_stamp"
       fi
     fi
-    unset _stamp _sync _mtime
+    unset _stamp _sync _last _now
     ;;
 esac

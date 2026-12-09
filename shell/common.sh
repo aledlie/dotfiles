@@ -78,11 +78,19 @@ _dotfiles_hoist_path
 
 # ---------- interactive/login only ----------
 if [ -n "$_dotfiles_full" ]; then
-  # Cache `$3...` output as $DOTFILES_CACHE_DIR/$1, rebuilt when $2 is newer.
-  # Atomic write; caller sources it at top level (zsh scopes typeset to functions).
+  # _dotfiles_cache NAME SRC... -- CMD...: cache CMD's output as
+  # $DOTFILES_CACHE_DIR/NAME, rebuilt when missing or older than any SRC. Atomic
+  # write; callers source it at top level (zsh scopes typeset to functions).
+  # Left defined for zshrc/bashrc, which unset it.
   _dotfiles_cache() {
-    local cache="$DOTFILES_CACHE_DIR/$1" src="$2"; shift 2
-    [ -s "$cache" ] && [ ! "$src" -nt "$cache" ] && return 0
+    local cache="$DOTFILES_CACHE_DIR/$1" stale=; shift
+    [ -s "$cache" ] || stale=1
+    while [ $# -gt 0 ] && [ "$1" != -- ]; do
+      [ "$1" -nt "$cache" ] && stale=1
+      shift
+    done
+    shift
+    [ -n "$stale" ] || return 0
     "$@" > "$cache.$$" && mv -f "$cache.$$" "$cache" || { rm -f "$cache.$$"; return 1; }
   }
 
@@ -98,7 +106,7 @@ if [ -n "$_dotfiles_full" ]; then
 
   _dircolors_bin="$(command -v dircolors || command -v gdircolors || true)"
   if [ -n "$_dircolors_bin" ] && [ -f "$SHELL_DIR/dircolors" ] &&
-     _dotfiles_cache dircolors.sh "$SHELL_DIR/dircolors" "$_dircolors_bin" "$SHELL_DIR/dircolors"; then
+     _dotfiles_cache dircolors.sh "$SHELL_DIR/dircolors" -- "$_dircolors_bin" "$SHELL_DIR/dircolors"; then
     . "$DOTFILES_CACHE_DIR/dircolors.sh"
   fi
   unset _dircolors_bin
@@ -107,11 +115,10 @@ if [ -n "$_dotfiles_full" ]; then
   _direnv_shell="${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}"
   _direnv_bin="$(command -v direnv || true)"
   if [ -n "$_direnv_bin" ] &&
-     _dotfiles_cache "direnv-hook.$_direnv_shell.sh" "$_direnv_bin" direnv hook "$_direnv_shell"; then
+     _dotfiles_cache "direnv-hook.$_direnv_shell.sh" "$_direnv_bin" -- direnv hook "$_direnv_shell"; then
     . "$DOTFILES_CACHE_DIR/direnv-hook.$_direnv_shell.sh"
   fi
   unset _direnv_shell _direnv_bin
-  unset -f _dotfiles_cache
 fi
 
 unset _dotfiles_full
