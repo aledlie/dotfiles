@@ -282,7 +282,7 @@ map <C-@> ?
 " <C-h/j/k/l> window navigation is provided by vim-tmux-navigator (line 36)
 
 " Close the current buffer (silent! so gT still runs when this is the last tab)
-map <leader>bd :Bclose<cr>:silent! tabclose<cr>gT
+map <leader>bd :Bclose<cr>:if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>gT
 
 " Close all the buffers
 map <leader>ba :bufdo bd<cr>
@@ -293,7 +293,7 @@ map <leader>h :bprevious<cr>
 " Useful mappings for managing tabs
 map <leader>tn :tabnew<cr>
 map <leader>to :tabonly<cr>
-map <leader>tc :tabclose<cr>
+map <leader>tc :if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>
 map <leader>tm :tabmove
 map <leader>t<leader> :tabnext
 
