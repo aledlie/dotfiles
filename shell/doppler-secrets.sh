@@ -16,6 +16,9 @@
 # bash shell sourcing this file gets load_doppler_cache, doppler_get, and the
 # doppler_cache_* helpers, but not those.
 #
+# bash 3.2 (macOS /bin/bash) has no associative arrays, so there is no cache:
+# doppler_get and doppler_cache_has fetch each key with `doppler secrets get`.
+#
 # Note: values pass through jq @tsv (which escapes \ tab newline CR) and are
 # unescaped on load, so multi-line secrets (e.g. PEM keys) round-trip intact.
 # Reading one via $(secret X) still strips trailing newlines, as any command
@@ -196,6 +199,24 @@ load_doppler_cache() {
   _rebuild_doppler_all_secrets
 }
 
+# True in a shell without associative arrays (macOS /bin/bash 3.2): DOPPLER_CACHE
+# can't exist there, so readers fall back to _doppler_fetch_one. Never index
+# DOPPLER_CACHE when this is true — bash 3.2 would treat it as an indexed array
+# and evaluate the key as arithmetic.
+_doppler_no_cache() {
+  [ -n "${BASH_VERSION:-}" ] && [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]
+}
+
+# Fetch one key straight from Doppler (default project/config), for shells
+# where _doppler_no_cache is true. One network call per read, nothing cached.
+# Non-zero when doppler is absent, the key is invalid or the fetch fails.
+_doppler_fetch_one() {
+  _is_valid_identifier "$1" || return 1
+  command -v doppler >/dev/null 2>&1 || return 1
+  doppler secrets get --plain \
+    --project "$DEFAULT_PROJECT" --config "$DEFAULT_CONFIG" -- "$1" 2>/dev/null
+}
+
 # Bash 3.2 stub — real zsh version defined after the bash-exit guard below.
 # (bash parser can't handle ${(@k)...} syntax, even inside a function body.)
 _rebuild_doppler_all_secrets() { :; }
@@ -223,9 +244,9 @@ _doppler_ensure_cache() {
   [ -n "${_DOPPLER_LOAD_ATTEMPTED:-}" ] && return 0
   _DOPPLER_LOAD_ATTEMPTED=1
   command -v doppler >/dev/null 2>&1 || return 0
-  # Skipped on bash <4: load_doppler_cache needs associative arrays, and the
-  # guard keeps macOS system-bash startup quiet.
-  if [ -n "${ZSH_VERSION:-}" ] || [ "${BASH_VERSINFO[0]:-0}" -ge 4 ]; then
+  # Skipped on bash <4: load_doppler_cache needs associative arrays. Readers
+  # there use _doppler_fetch_one instead (see doppler_get).
+  if ! _doppler_no_cache; then
     # Errors are intentionally not suppressed — load_doppler_cache prints
     # actionable diagnostics (auth, jq, empty parse) a generic warning would mask.
     load_doppler_cache "$DEFAULT_PROJECT" "$DEFAULT_CONFIG" || \
@@ -238,13 +259,18 @@ doppler_cache_info() {
   _doppler_ensure_cache
   echo "Project: ${DOPPLER_CACHE_PROJECT:-none}"
   echo "Config:  ${DOPPLER_CACHE_CONFIG:-none}"
-  echo "Secrets: ${#DOPPLER_CACHE[@]}"
+  if _doppler_no_cache; then
+    echo "Secrets: 0 (bash $BASH_VERSION has no cache; doppler_get fetches each key)"
+  else
+    echo "Secrets: ${#DOPPLER_CACHE[@]}"
+  fi
 }
 
 # Read a doppler key from cache
 # Accepts either the Doppler key name or its env-var alias (see
 # _DOPPLER_SECRET_ALIASES) — same resolution zsh's `secret` does.
 # Returns exit 1 when key is missing and no default is provided.
+# On bash <4 (no cache) each call fetches the key from Doppler directly.
 doppler_get() {
   _doppler_ensure_cache
   local key="$1"
@@ -262,10 +288,16 @@ doppler_get() {
 
   key=$(_doppler_resolve_key "$key")
 
-  [[ -n "${DOPPLER_CACHE[$key]+set}" ]] && {
+  if _doppler_no_cache; then
+    local value
+    if value=$(_doppler_fetch_one "$key"); then
+      printf '%s\n' "$value"
+      return 0
+    fi
+  elif [[ -n "${DOPPLER_CACHE[$key]+set}" ]]; then
     printf '%s\n' "${DOPPLER_CACHE[$key]}"
-    return
-  }
+    return 0
+  fi
 
   # Key missing — return default if provided, otherwise signal failure
   if [[ $# -ge 2 ]]; then
@@ -279,7 +311,13 @@ doppler_cache_has() {
   _doppler_ensure_cache
   local key="$1"
 
-  if [[ -n "${DOPPLER_CACHE[$key]+set}" ]]; then
+  if _doppler_no_cache; then
+    if _doppler_fetch_one "$(_doppler_resolve_key "$key")" >/dev/null; then
+      echo "found: $key"
+    else
+      echo "missing: $key"
+    fi
+  elif [[ -n "${DOPPLER_CACHE[$key]+set}" ]]; then
     echo "found: $key"
   else
     echo "missing: $key"

@@ -59,10 +59,13 @@ _check "doppler-secrets.sh defines load_doppler_cache" '$fn_check_cmd load_doppl
 _check "doppler-secrets.sh defines doppler_get"     '$fn_check_cmd doppler_get'
 _check "doppler-secrets.sh defines doppler_cache_info" '$fn_check_cmd doppler_cache_info'
 if doppler secrets >/dev/null 2>&1; then
+if [ -n "\${ZSH_VERSION:-}" ]; then  # secret is zsh-only
 _check "secret returns GITHUB_TOKEN"                '[ "\$(secret GITHUB_TOKEN)" != "" ]'
 _check "secret returns OTEL_API_KEY"                '[ "\$(secret OTEL_API_KEY)" != "" ]'
 _check "secret returns STRIPE_API_KEY"              '[ "\$(secret STRIPE_API_KEY)" != "" ]'
-_check "doppler cache is populated"                 '[ "\$(doppler_get GITHUB_TOKEN)" != "" ]'
+fi
+_check "doppler_get returns GITHUB_TOKEN"           '[ "\$(doppler_get GITHUB_TOKEN)" != "" ]'
+_check "doppler_get resolves alias OTEL_API_KEY"    '[ "\$(doppler_get OTEL_API_KEY)" != "" ]'
 fi
 _check "aliases.sh defines ll alias"                '$alias_check_cmd'
 CHECKS
