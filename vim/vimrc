@@ -98,6 +98,29 @@ augroup vimrc_autoread
   autocmd FocusGained,BufEnter * silent! checktime
 augroup END
 
+" Re-equalize splits when the terminal or tmux pane is resized; vim otherwise
+" keeps the old widths and splits (e.g. vimdiff) end up lopsided.
+augroup vimrc_resize
+  autocmd!
+  autocmd VimResized * wincmd =
+augroup END
+
+" Wrap long lines in diff windows (vimdiff, git difftool, :diffthis). Entering
+" diff mode turns 'wrap' off, and the vimrc runs before that, so a plain
+" `if &diff` here never fires; DiffUpdated runs after each diff is computed.
+" setwinvar() leaves the current window alone. Line numbers stay on.
+function! s:DiffWrap() abort
+  for l:w in range(1, winnr('$'))
+    if getwinvar(l:w, '&diff')
+      call setwinvar(l:w, '&wrap', 1)
+    endif
+  endfor
+endfunction
+augroup vimrc_diffwrap
+  autocmd!
+  autocmd DiffUpdated * call s:DiffWrap()
+augroup END
+
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " => user interface
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
