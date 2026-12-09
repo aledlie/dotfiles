@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Dotfiles installation script
-# Creates symlinks from the home directory to dotfiles in ~/dotfiles.
+# Creates symlinks from the home directory into this repo (the directory
+# holding this script, or $DOTFILES_DIR if set).
 # Both shells bootstrap from their symlinked repo files: shell/zsh/zshenv and
 # shell/bash/bashrc set DOTFILES_DIR/SHELL_DIR and source common.sh (which sets
 # $PLATFORM), so the script generates no files at install time. Machine
@@ -9,10 +10,16 @@
 
 set -e
 
-# Resolve the dotfiles directory (the location of this script) unless overridden
-# pwd -P resolves symlinks so the recorded symlink targets match the Makefile's
-# $(realpath ...) regardless of how the repo was reached.
-DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)}"
+# Resolve the dotfiles directory (the location of this script) unless overridden.
+# The override is normalized too: a relative path would produce broken relative
+# symlinks in $HOME. pwd -P resolves symlinks so the recorded symlink targets
+# match the Makefile's $(realpath ...) regardless of how the repo was reached.
+_dotfiles_dir="${DOTFILES_DIR:-$(dirname "${BASH_SOURCE[0]}")}"
+DOTFILES_DIR="$(cd "$_dotfiles_dir" 2>/dev/null && pwd -P)" || {
+    printf 'install.sh: dotfiles directory not found: %s\n' "$_dotfiles_dir" >&2
+    exit 1
+}
+unset _dotfiles_dir
 
 # PID suffix keeps the dir unique if two runs land in the same second (BSD date
 # has no sub-second %N); the timestamp prefix still sorts chronologically.
@@ -119,9 +126,8 @@ create_symlink() {
 main() {
     print_status "Starting dotfiles installation..."
 
-    # Check if we're in the right directory
-    if [ ! -d "$DOTFILES_DIR" ]; then
-        print_error "Dotfiles directory not found at $DOTFILES_DIR"
+    if [ ! -f "$DOTFILES_DIR/symlinks.conf" ]; then
+        print_error "symlinks.conf not found in $DOTFILES_DIR"
         exit 1
     fi
 
@@ -133,8 +139,14 @@ main() {
     # (zshenv/bashrc source common.sh), so there is no install-time file
     # generation — re-runs stay idempotent. Prompt files are sourced directly
     # from the repo via $SHELL_DIR, so they need no $HOME symlink.
-    while read -r source target _; do
+    # `|| [ -n "$source" ]` keeps a final row that lacks a trailing newline.
+    while read -r source target _ || [ -n "$source" ]; do
         case "$source" in ''|'#'*) continue ;; esac
+        # An empty target would resolve to $HOME itself and back it up (mv).
+        if [ -z "$target" ]; then
+            print_error "symlinks.conf: no \$HOME target for $source"
+            exit 1
+        fi
         create_symlink "$source" "$target"
     done < "$DOTFILES_DIR/symlinks.conf"
 
