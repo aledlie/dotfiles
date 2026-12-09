@@ -26,8 +26,8 @@ new shell
    │     resolves DOTFILES_DIR + SHELL_DIR
    │     │
    │     └─ source common.sh                # shared setup
-   │           platform detect ($PLATFORM) → OTEL/Sentry env → cache dir →
-   │           PATH → tool init (pyenv/direnv) → doppler-secrets → functions
+   │           platform detect ($PLATFORM) → PATH → OTEL/Sentry env → cache dir →
+   │           aliases → tool init (pyenv/direnv) → doppler-secrets → functions
    │
    └─ zsh only: zshrc (interactive) + zprofile (login)
          completion, history, prompt; re-alias GITHUB_TOKEN for github MCP
@@ -36,15 +36,17 @@ new shell
 ### Secret access (runtime)
 
 ```
-shell start ──▶ load_doppler_cache ──▶ Doppler ──▶ DOPPLER_CACHE (in memory)
-                                                        │
-secret NAME ────────────────────────────────────────────┘  (cache read)
+secret NAME ──▶ _doppler_ensure_cache ──(first read only)──▶ load_doppler_cache ──▶ Doppler
+                     │                                                                 │
+                     └──────────── read ◀──── DOPPLER_CACHE (in memory) ◀──────────────┘
 ```
 
-doppler-secrets.sh fetches the default project/config from Doppler at shell
-start into the in-memory `DOPPLER_CACHE`; `secret`/`doppler_get` read from that
-cache. Secrets are never written to disk or committed. (Skipped on bash <4,
-which lacks associative arrays — call helpers per-command there.)
+doppler-secrets.sh only defines helpers at shell start; it makes no network
+call. The first read by `secret`/`doppler_get` (via `_doppler_ensure_cache`)
+fetches the default project/config into the in-memory `DOPPLER_CACHE`, and later
+reads hit that cache. Secrets are never written to disk or committed.
+(`load_doppler_cache` needs bash 4+ for associative arrays; on older bash it
+prints an error, so use zsh or a Homebrew bash.)
 
 ## Install time (detailed)
 
@@ -96,19 +98,21 @@ Terminal starts → exec zsh
   │  └─ source shell/common.sh
   │     │
   │     ├─ Detect $PLATFORM (macos/linux, from $OSTYPE)
-  │     ├─ Source otel.sh → export OTEL vars (DEBUG, PROTOCOL, COMPRESSION, TIMEOUT, RESOURCE_ATTRIBUTES)
+  │     ├─ Add to PATH: Homebrew, local, cargo, pub-cache, GOPATH, etc.
+  │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, DEBUG, PROTOCOL, COMPRESSION,
+  │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
+  │     │    the OBTOOL API key at most once an hour
   │     ├─ Export shell quality-of-life (EDITOR, VISUAL, HISTSIZE, SAVEHIST)
   │     ├─ Setup ls colors (with file existence guard)
   │     ├─ Load dircolors (with file existence guard)
   │     ├─ Source aliases.sh (with file existence guard)
   │     ├─ Source git-prompt.sh with git settings (with file existence guard)
-  │     ├─ Add to PATH: local, cargo, pub-cache, GOPATH, etc.
   │     ├─ Configure NVM (Node Version Manager)
   │     ├─ Configure chruby (auto-switch, interactive only)
   │     ├─ Configure pyenv (Python version management, cached init)
   │     ├─ Setup direnv hook
-  │     ├─ Source doppler-secrets.sh → exports Doppler project names,
-  │     │    then fetches default-project secrets (load_doppler_cache)
+  │     ├─ Source doppler-secrets.sh → exports Doppler project names and
+  │     │    defines helpers; secrets are fetched lazily on first read
   │     └─ Source functions.sh (with file existence guard)
   │
   ├─ .zprofile (login shells only)
@@ -117,11 +121,10 @@ Terminal starts → exec zsh
   │  │
   │  ├─ Zsh options (AUTO_CD, CORRECT_ALL, AUTO_LIST, HIST_*, etc.)
   │  ├─ Setup completions (compinit; full audit at most once per 24h)
-  │  ├─ OBTOOL API key sync (throttled to once per hour)
   │  ├─ Source dart-cli-completion
-  │  ├─ Load ~/.fzf.zsh (fuzzy finder)
   │  ├─ Source $SHELL_DIR/zsh/prompt.zsh (custom prompt with git info; from repo)
   │  ├─ Export GITHUB_PERSONAL_ACCESS_TOKEN / HF_TOKEN from Doppler cache
+  │  ├─ zoxide / fzf init (cached), mise activate, fnm env
   │  └─ Re-hoist pyenv shims (path_helper demotes zshenv PATH in login shells)
   │
   └─ Shell ready

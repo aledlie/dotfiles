@@ -34,17 +34,6 @@ autoload -Uz compinit
 # Case insensitive completion
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 
-zmodload zsh/datetime
-
-# Sync OBTOOL API key (throttled to once per hour)
-_STAMP="$OTEL_CONFIG_DIR/.sync-obtool-key.stamp"
-_SYNC_SCRIPT="$OTEL_CONFIG_DIR/scripts/otel/sync-obtool-key.sh"
-_STAMP_MTIME=$(stat -f%m "$_STAMP" 2>/dev/null || stat -c%Y "$_STAMP" 2>/dev/null) || _STAMP_MTIME=0
-if (( EPOCHSECONDS - _STAMP_MTIME > 3600 )) && [[ -x "$_SYNC_SCRIPT" ]]; then
-  "$_SYNC_SCRIPT" 2>/dev/null && touch "$_STAMP"
-fi
-unset _STAMP _STAMP_MTIME _SYNC_SCRIPT
-
 ## [Completion]
 ## Completion scripts setup. Remove the following line to uninstall
 [[ -f "$HOME/.dart-cli-completion/zsh-config.zsh" ]] && builtin source "$HOME/.dart-cli-completion/zsh-config.zsh" || true
