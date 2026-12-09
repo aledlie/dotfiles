@@ -30,12 +30,21 @@ Plug 'styled-components/vim-styled-components', { 'branch': 'main' } " Optional,
 Plug 'augmentcode/augment.vim'
 
 " Colors
-Plug 'altercation/vim-colors-solarized'
+" solarized8: true-colour Solarized (the original altercation/vim-colors-solarized
+" only defines 256-colour values, so it breaks under termguicolors)
+Plug 'lifepillar/vim-solarized8'
+Plug 'morhetz/gruvbox'
 
 " Vimawesome Plugins
 Plug 'christoomey/vim-tmux-navigator'
 Plug 'mustache/vim-mustache-handlebars'
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+" fzf's vim plugin (needed by fzf.vim): use Homebrew's copy rather than having
+" vim-plug clone fzf and download a second binary; fall back where brew is absent.
+if isdirectory('/opt/homebrew/opt/fzf')
+  Plug '/opt/homebrew/opt/fzf'
+else
+  Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+endif
 Plug 'junegunn/fzf.vim'
 Plug 'majutsushi/tagbar'
 let g:snipMate = {'snippet_version': 1}
@@ -169,6 +178,16 @@ syntax enable
 
 set background=dark
 
+" True colour (24-bit). Inside tmux TERM is screen-256color, whose terminfo has
+" no RGB sequences, so spell them out for vim.
+if has('termguicolors')
+  if &term =~# '^screen\|^tmux'
+    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+  endif
+  set termguicolors
+endif
+
 " Set extra options when running in GUI mode
 if (&t_Co == 256 || has('gui_running'))
     set guioptions-=T
@@ -178,7 +197,7 @@ if (&t_Co == 256 || has('gui_running'))
 endif
 
 " silent! — plugin may be absent on a fresh install (before :PlugInstall)
-silent! colorscheme solarized
+silent! colorscheme unokai
 
 " Use Unix as the standard file type
 set ffs=unix,dos,mac
