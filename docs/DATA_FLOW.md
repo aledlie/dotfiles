@@ -13,8 +13,9 @@ symlinks.conf ──▶ install.sh / make install ──▶ $HOME symlinks
 ```
 
 1. Resolve `DOTFILES_DIR` from the script location (symlink-resolved `pwd -P`).
-2. Read `symlinks.conf`; for each `source → target` row, back up any existing
-   `$HOME` file, then symlink `$HOME/target → $DOTFILES_DIR/source`.
+2. Read `symlinks.conf`; for each `source → target` row, skip it if already linked,
+   otherwise move any existing `$HOME` file into the backup directory, then symlink
+   `$HOME/target → $DOTFILES_DIR/source`.
 3. No files are generated — repo files are linked in place.
 
 ### Shell startup
@@ -29,8 +30,9 @@ new shell
    │           platform detect ($PLATFORM) → PATH → OTEL/Sentry env → cache dir →
    │           aliases → tool init (pyenv/direnv) → doppler-secrets → functions
    │
-   └─ zsh only: zshrc (interactive) + zprofile (login)
-         completion, history, prompt; claude() wrapper (GitHub token, claude only)
+   └─ zsh only: zprofile (login) + zshrc (interactive)
+         zprofile: re-hoist PATH after macOS path_helper
+         zshrc: completion, history, prompt; claude() wrapper (GitHub token, claude only)
 ```
 
 ### Secret access (runtime)
@@ -59,10 +61,10 @@ install.sh execution:
   │
   ├─ Detect shell / arch / OS (informational log only; uname -m, uname -s)
   │
-  ├─ Create backup directory (~/.dotfiles.backup/<timestamp>/)
-  │
-  └─ Create symlinks (backing up any existing file first) — the rows of
-     symlinks.conf, the single source of truth:
+  └─ Create symlinks — the rows of symlinks.conf, the single source of truth.
+     Rows already linked into the repo are skipped; an existing file is MOVED
+     (mv -f) into ~/.dotfiles.backup/<timestamp>-<pid>/<target>, a directory
+     created only when something needs backing up:
      ├─ shell/zsh/zshenv → ~/.zshenv
      ├─ shell/zsh/zshrc → ~/.zshrc
      ├─ shell/zsh/zprofile → ~/.zprofile
@@ -105,11 +107,14 @@ Terminal starts → exec zsh
   │     ├─ Pick load mode: full for interactive or login shells (or
   │     │    DOTFILES_FULL_INIT=1), environment-only otherwise. Steps marked
   │     │    [full] below are skipped in scripts and `zsh -c`
-  │     ├─ Add to PATH: Homebrew, local, cargo, pub-cache, GOPATH, etc.
+  │     ├─ _dotfiles_hoist_path: prepend ~/.local/bin, pub-cache, cargo, GOPATH,
+  │     │    Homebrew (`brew shellenv`, shared by bash and zsh), pyenv bin + shims
   │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
   │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
   │     │    the OBTOOL API key at most once an hour
-  │     ├─ Export shell quality-of-life (EDITOR, VISUAL, HISTSIZE, SAVEHIST)
+  │     ├─ Export Sentry org settings
+  │     ├─ Export shell quality-of-life (LANG, EDITOR, VISUAL, HISTSIZE, SAVEHIST)
+  │     ├─ Create $DOTFILES_CACHE_DIR (~/.cache/dotfiles)
   │     ├─ [full] Setup ls colors (with file existence guard)
   │     ├─ [full] Load dircolors (with file existence guard)
   │     ├─ [full] Source aliases.sh (with file existence guard)
@@ -123,6 +128,8 @@ Terminal starts → exec zsh
   │     └─ [full] Source functions.sh (with file existence guard)
   │
   ├─ .zprofile (login shells only)
+  │  └─ _dotfiles_hoist_path again: /etc/zprofile's path_helper has just pushed
+  │     /etc/paths to the front, demoting the entries zshenv laid down
   │
   ├─ .zshrc (interactive shells only)
   │  │
@@ -131,22 +138,22 @@ Terminal starts → exec zsh
   │  ├─ Source dart-cli-completion
   │  ├─ Source $SHELL_DIR/zsh/prompt.zsh (custom prompt with git info; from repo)
   │  ├─ Define claude() wrapper: GITHUB_PERSONAL_ACCESS_TOKEN for that process only
+  │  ├─ typeset -U path (dedupe PATH)
   │  ├─ zoxide / fzf init (cached), mise activate, fnm env
-  │  └─ Re-hoist pyenv shims (path_helper demotes zshenv PATH in login shells)
+  │  └─ Add ~/.local/share/zsh/site-functions to fpath (sentry completion)
   │
   └─ Shell ready
 ```
 
-### Bash (login shells only)
+### Bash (interactive or login shells)
 
 ```
 Terminal starts → exec bash -l
   │
   ├─ .bash_profile (login shells only) → symlink to shell/bash/bash_profile
   │  │
-  │  ├─ eval "$(brew shellenv)"   (Homebrew PATH on macOS; before bashrc so
-  │  │                             common.sh tool detection can see brew bins)
-  │  └─ source ~/.bashrc   (so login shells get the bootstrap below)
+  │  └─ source ~/.bashrc   (so login shells get the bootstrap below; Homebrew
+  │                         PATH now comes from common.sh, not here)
   │
   ├─ .bashrc → symlink to shell/bash/bashrc (interactive + sourced by .bash_profile)
   │  │
