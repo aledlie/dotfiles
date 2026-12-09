@@ -93,11 +93,9 @@ if command -v doppler >/dev/null 2>&1; then
     fi
 
     # Refresh cache in background (only if >1h old or missing), once per shell.
-    # $EPOCHSECONDS (zshenv loads it) avoids a `date` fork where available.
     if [ -z "${_DOPPLER_CACHE_CHECKED:-}" ]; then
       _DOPPLER_CACHE_CHECKED=1
-      case $_cache_time in ''|*[!0-9]*) _cache_time=0 ;; esac
-      if [ "$(( ${EPOCHSECONDS:-$(date +%s)} - _cache_time ))" -gt "$_DOPPLER_CACHE_TTL_SECONDS" ]; then
+      if _dotfiles_expired "$_cache_time" "$_DOPPLER_CACHE_TTL_SECONDS"; then
         # Background refresh; suppress job-control notifications.
         # `& disown` backgrounds + disowns in both bash and zsh. zsh's `&|`
         # would do the same in one token, but it's a *parse-time* syntax error

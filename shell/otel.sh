@@ -13,8 +13,7 @@ export OBTOOL_API_URL="https://api.integritystudio.ai"
 export OTEL_EXPORTER_OTLP_ENDPOINT="${OTEL_EXPORTER_OTLP_ENDPOINT:-https://ingest.integritystudio.ai}"
 
 # Sync the OBTOOL API key at most once an hour, in interactive shells only. The
-# stamp holds the last sync's epoch, read with builtins (no stat fork);
-# $EPOCHSECONDS (zshenv loads it) avoids `date` where the shell has it.
+# stamp holds the last sync's epoch, read with builtins (no stat fork).
 case $- in
   *i*)
     _stamp="$OTEL_CONFIG_DIR/.sync-obtool-key.stamp"
@@ -22,12 +21,10 @@ case $- in
     if [ -x "$_sync" ]; then
       _last=0
       [ -r "$_stamp" ] && read -r _last < "$_stamp"
-      case $_last in ''|*[!0-9]*) _last=0 ;; esac
-      _now=${EPOCHSECONDS:-$(date +%s)}
-      if [ $(( _now - _last )) -gt 3600 ]; then
-        "$_sync" 2>/dev/null && printf '%s\n' "$_now" > "$_stamp"
+      if _dotfiles_expired "$_last" 3600; then
+        "$_sync" 2>/dev/null && printf '%s\n' "${EPOCHSECONDS:-$(date +%s)}" > "$_stamp"
       fi
     fi
-    unset _stamp _sync _last _now
+    unset _stamp _sync _last
     ;;
 esac

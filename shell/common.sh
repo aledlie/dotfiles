@@ -73,9 +73,19 @@ _dotfiles_hoist_path() {
 }
 _dotfiles_hoist_path
 
+# _dotfiles_expired EPOCH TTL: true when EPOCH (seconds; non-numeric counts as 0,
+# i.e. never refreshed) is more than TTL seconds ago. Used by the hourly checks in
+# doppler-secrets.sh and otel.sh; $EPOCHSECONDS (zshenv loads it) avoids a `date`
+# fork where the shell has it.
+_dotfiles_expired() {
+  case $1 in ''|*[!0-9]*) set -- 0 "$2" ;; esac
+  [ $(( ${EPOCHSECONDS:-$(date +%s)} - $1 )) -gt "$2" ]
+}
+
 # After the hoist: doppler-secrets.sh looks up doppler and jq on PATH.
 [ -f "$SHELL_DIR/doppler-secrets.sh" ] && . "$SHELL_DIR/doppler-secrets.sh"
 [ -f "$SHELL_DIR/otel.sh" ] && . "$SHELL_DIR/otel.sh"
+unset -f _dotfiles_expired
 
 # ---------- interactive/login only ----------
 # Scripts stop here: PATH, exports and Doppler helpers only.
