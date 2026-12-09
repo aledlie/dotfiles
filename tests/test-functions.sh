@@ -88,8 +88,20 @@ if [ -n "${BASH_VERSION:-}" ] && [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
   _check "doppler_get fails on missing key (bash <4)" '! doppler_get NOPE_KEY'
   _check "doppler_get rejects non-identifier keys (bash <4)" '[ "$(doppler_get "a[\$(id)]" dflt)" = "dflt" ]'
   _check "doppler_cache_has fetches directly on bash <4" '[ "$(doppler_cache_has STUB_KEY)" = "found: STUB_KEY" ]'
+  _check "doppler_cache_has resolves aliases on bash <4" '[ "$(doppler_cache_has OTEL_API_KEY)" = "found: OTEL_API_KEY" ]'
   PATH=$_saved_path
   rm -rf "$_stub_dir"
+fi
+
+# --- doppler_cache_has resolves aliases (shells with a cache) ---
+if ! _doppler_no_cache; then
+  (
+    _DOPPLER_LOAD_ATTEMPTED=1
+    typeset -A DOPPLER_CACHE   # unset until a load; the earlier reads ran in $(...)
+    DOPPLER_CACHE[OBTOOL_API_KEY]=x
+    _check "doppler_cache_has resolves aliases" '[ "$(doppler_cache_has OTEL_API_KEY)" = "found: OTEL_API_KEY" ]'
+    _check "doppler_cache_has reports missing keys" '[ "$(doppler_cache_has NOPE_KEY_12345)" = "missing: NOPE_KEY_12345" ]'
+  )
 fi
 
 # --- doppler_cache_info output ---

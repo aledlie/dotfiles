@@ -313,20 +313,17 @@ doppler_get() {
   return 1
 }
 
+# Accepts the Doppler key name or its env-var alias, like doppler_get.
 doppler_cache_has() {
   _doppler_ensure_cache
-  local key="$1"
+  local key
+  key=$(_doppler_resolve_key "$1")
 
-  if _doppler_no_cache; then
-    if _doppler_fetch_one "$(_doppler_resolve_key "$key")" >/dev/null; then
-      echo "found: $key"
-    else
-      echo "missing: $key"
-    fi
-  elif [[ -n "${DOPPLER_CACHE[$key]+set}" ]]; then
-    echo "found: $key"
+  if { _doppler_no_cache && _doppler_fetch_one "$key" >/dev/null; } ||
+     { ! _doppler_no_cache && [[ -n "$key" && -n "${DOPPLER_CACHE[$key]+set}" ]]; }; then
+    echo "found: $1"
   else
-    echo "missing: $key"
+    echo "missing: $1"
   fi
 }
 
