@@ -125,24 +125,23 @@ with_secrets() {
 }
 
 # Export all cached secrets (backward-compat escape hatch)
-# Exports each Doppler key under its env alias if one exists, otherwise under its own name.
+# Exports each Doppler key under its env alias if one exists, otherwise under its
+# own name, via doppler_export (which maps the alias back to the key). Missing or
+# empty values are reported and skipped; always returns 0.
 doppler_export_all() {
   _doppler_ensure_cache
-  local failed=0
-  local doppler_key env_name val
+  local doppler_key env_name
+  local -a names=()
   for doppler_key in "${_DOPPLER_ALL_SECRETS[@]}"; do
     env_name="${_DOPPLER_REVERSE_NAMES[$doppler_key]:-$doppler_key}"
-    val="${DOPPLER_CACHE[$doppler_key]}"
-    if [[ -z "$val" ]]; then
-      printf 'doppler_export_all: %s not found in cache (skipped)\n' "$doppler_key" >&2
-      (( failed++ ))
-      continue
+    if _is_valid_identifier "$env_name"; then
+      names+=("$env_name")
+    else
+      printf 'doppler_export_all: %s is not a valid variable name (skipped)\n' "$env_name" >&2
     fi
-    export "$env_name"="$val"
   done
-  if (( failed > 0 )); then
-    printf 'doppler_export_all: %d secrets skipped\n' "$failed" >&2
-  fi
+  (( ${#names} )) || return 0
+  doppler_export "${names[@]}" || true
 }
 
 # Copy a secret key-value pair from one project to another across all three configs
