@@ -56,7 +56,10 @@ Plug 'MarcWeber/vim-addon-mw-utils'
 Plug 'tomtom/tlib_vim'
 Plug 'honza/vim-snippets' " snippet collection for snipmate
 Plug 'nathanaelkane/vim-indent-guides'
-Plug 'scrooloose/nerdtree'
+" Loaded on first use: about 3 ms of a 20 ms startup. Measured 2026-12-09, the
+" other heavy plugins each cost under 0.4 ms and load at startup (ALE must, to
+" lint files as they open). The augroup below keeps `vim some/dir` opening it.
+Plug 'scrooloose/nerdtree', { 'on': ['NERDTree', 'NERDTreeToggle', 'NERDTreeFind', 'NERDTreeFocus', 'NERDTreeVCS'] }
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-dispatch'
 Plug 'tpope/vim-endwise'
@@ -73,6 +76,18 @@ augroup dotfiles_plug_bootstrap
   autocmd!
   autocmd VimEnter * if len(filter(values(g:plugs), '!isdirectory(v:val.dir)'))
         \| PlugInstall --sync | source $MYVIMRC | endif
+augroup END
+
+" nerdtree is lazy (see its Plug line), so netrw would get directories. Load
+" nerdtree the first time a directory buffer opens, and keep netrw out of it.
+augroup dotfiles_nerdtree_loader
+  autocmd!
+  autocmd VimEnter * silent! autocmd! FileExplorer
+  autocmd BufEnter,BufNew *
+        \  if isdirectory(expand('<amatch>'))
+        \|   call plug#load('nerdtree')
+        \|   execute 'autocmd! dotfiles_nerdtree_loader'
+        \| endif
 augroup END
 
 " ALE: format with prettier on <leader>p (:ALEFix). Not on save, so files in
