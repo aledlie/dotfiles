@@ -17,6 +17,10 @@ HISTFILE="$HOME/.zsh_history"
 unset MAIL MAILPATH
 MAILCHECK=0
 
+# Extra completion functions (sentry's installer drops _sentry here). On fpath
+# before compinit so a full run picks them up.
+fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
+
 # Zsh completions: full compinit (with security audit) at most once per 24h,
 # otherwise trust the dump (-C). (#q...) glob qualifiers need EXTENDED_GLOB;
 # scope it locally — enabling it globally breaks args like `git show HEAD^`.
@@ -126,5 +130,10 @@ unfunction _zsh_cached_init
 # after mise, its node shadowed mise's.
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
 
-# sentry
-fpath=("$HOME/.local/share/zsh/site-functions" $fpath); if [[ -o interactive ]]; then if ! (( $+functions[compdef] )); then autoload -Uz compinit; compinit; fi; autoload -Uz _sentry; compdef _sentry sentry; fi
+# sentry completion. compinit already ran above; registered explicitly because
+# compinit -C trusts the dump and misses a new _sentry until the next full run.
+# The sentry installer appends its own one-line version of this; delete that.
+if [[ -r $HOME/.local/share/zsh/site-functions/_sentry ]]; then
+  autoload -Uz _sentry
+  compdef _sentry sentry
+fi

@@ -73,6 +73,13 @@ fi
 # pipx default python (review 2026-12-08, item 3): set only to a real interpreter
 _check "PIPX_DEFAULT_PYTHON unset or executable" '[ -z "${PIPX_DEFAULT_PYTHON:-}" ] || [ -x "$PIPX_DEFAULT_PYTHON" ]'
 
+# _path_prepend removes every copy, adjacent ones included (review item 24)
+_pp=$(mktemp -d)
+_pp_try() { local saved="$PATH" r; PATH="$1"; _path_prepend "$_pp"; r="$PATH"; PATH="$saved"; printf '%s' "$r"; }
+_check "_path_prepend drops adjacent duplicates" '[ "$(_pp_try "/x:$_pp:$_pp:/y")" = "$_pp:/x:/y" ]'
+_check "_path_prepend drops duplicates at both ends" '[ "$(_pp_try "$_pp:/x:$_pp")" = "$_pp:/x" ]'
+rmdir "$_pp"
+
 # Sourcing chain: functions.sh and aliases.sh loaded
 _check "functions.sh loaded (load_doppler_cache defined)" 'type load_doppler_cache'
 _check "aliases.sh loaded (ll alias exists)" 'alias ll'
