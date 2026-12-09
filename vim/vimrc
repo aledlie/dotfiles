@@ -1,65 +1,73 @@
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Alyshia's vimrc (vim-plug)
+" Alyshia's vimrc 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
 " Make Vim more useful
 set nocompatible
+" Set <leader> key to , instead of \
+let mapleader = ","
 
 " Derive repo root from this file's resolved path (follows symlinks)
 let s:dotfiles = fnamemodify(resolve(expand('<sfile>:p')), ':h:h')
 
+" Wrap long lines in diff windows
+function! s:DiffWrap() abort
+    for l:w in range(1, winnr('$'))
+        if getwinvar(l:w, '&diff')
+            call setwinvar(l:w, '&wrap', 1)
+        endif
+    endfor
+endfunction
+augroup vimrc_diffwrap
+    autocmd!
+    autocmd DiffUpdated * call s:DiffWrap()
+augroup END
+
+" Install plugins missing on startup, then reload this file
+augroup dotfiles_plug_bootstrap
+    autocmd!
+    autocmd VimEnter * if len(filter(values(g:plugs), '!isdirectory(v:val.dir)'))
+                \| PlugInstall --sync | source $MYVIMRC | endif
+augroup END
+
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" Plugins
+" 
 " Install w/ :PlugInstall
 " Update w/ :PlugUpdate
 " Clean w/ :PlugClean
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
 call plug#begin(s:dotfiles . '/vim/plugin')
-
-" In-file linting : https://github.com/dense-analysis/ale
-Plug 'dense-analysis/ale'
-
-" TSX Syntax and basic features
+" TSX 
 Plug 'pangloss/vim-javascript'
-Plug 'leafgarland/typescript-vim' " required by vim-jsx-pretty for TSX indent/syntax
+Plug 'leafgarland/typescript-vim' " vim-jsx-pretty dependency
 Plug 'MaxMEllon/vim-jsx-pretty'
-
-" Ruby
-" Plug 'tpope/vim-rails'
-" Plug 'vim-ruby/vim-ruby'
-
-" Other useful plugins
-Plug 'jparise/vim-graphql' " Optional, for GraphQL highlighting
-Plug 'styled-components/vim-styled-components', { 'branch': 'main' } " Optional, for styled components
-"Plug 'augmentcode/augment.vim'
-
-" Color schemas
-" Plug 'lifepillar/vim-solarized8'
-" Plug 'morhetz/gruvbox'
-" Plug 'tpope/vim-vividchalk'
-
-" Vimawesome Plugins
-Plug 'christoomey/vim-tmux-navigator'
-Plug 'mustache/vim-mustache-handlebars'
-" fzf's vim plugin (needed by fzf.vim): use Homebrew's copy rather than having
-" vim-plug clone fzf and download a second binary; fall back where brew is absent.
-" $HOMEBREW_PREFIX comes from `brew shellenv` (common.sh): Intel macOS and Linuxbrew
-" use other prefixes than /opt/homebrew.
+" Misc
+Plug 'jparise/vim-graphql'                                              " GraphQL highlighting
+Plug 'styled-components/vim-styled-components', { 'branch': 'main' }
+Plug 'dense-analysis/ale'                                               " In-file linting
+Plug 'Yggdroot/indentLine'                                              
+Plug 'christoomey/vim-tmux-navigator'                                   
+Plug 'mustache/vim-mustache-handlebars'                                 " html/config/text templates
+" Fuzzy matching
 let s:brew_fzf = (empty($HOMEBREW_PREFIX) ? '/opt/homebrew' : $HOMEBREW_PREFIX) . '/opt/fzf'
 if isdirectory(s:brew_fzf)
-  " :Plug evaluates its argument inside plug.vim, where s: is plug.vim's own scope.
-  execute 'Plug' string(s:brew_fzf)
+    execute 'Plug' string(s:brew_fzf)
 else
-  Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+    Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 endif
 Plug 'junegunn/fzf.vim'
-Plug 'majutsushi/tagbar'
-let g:snipMate = {'snippet_version': 1}
-Plug 'garbas/vim-snipmate'
-Plug 'MarcWeber/vim-addon-mw-utils'
-Plug 'tomtom/tlib_vim'
-Plug 'honza/vim-snippets' " snippet collection for snipmate
-Plug 'nathanaelkane/vim-indent-guides'
-" Loaded on first use: about 3 ms of a 20 ms startup. Measured 2026-12-09, the
-" other heavy plugins each cost under 0.4 ms and load at startup (ALE must, to
-" lint files as they open). The augroup below keeps `vim some/dir` opening it.
-Plug 'scrooloose/nerdtree', { 'on': ['NERDTree', 'NERDTreeToggle', 'NERDTreeFind', 'NERDTreeFocus', 'NERDTreeVCS'] }
+" Snips & tags
+Plug 'garbas/vim-snipmate'              " snipmate engine
+Plug 'honza/vim-snippets'               " snippet collection for snipmate
+Plug 'MarcWeber/vim-addon-mw-utils'     " snipmate dependency
+Plug 'tomtom/tlib_vim'                  " snipmate dependency
+Plug 'preservim/tagbar'                 " tagbar plugin
+Plug 'ludovicchabant/vim-gutentags'     " auto-gen and update tags files
+" File explorer
+Plug 'preservim/nerdtree', { 'on': ['NERDTree', 'NERDTreeToggle', 'NERDTreeFind', 'NERDTreeFocus', 'NERDTreeVCS'] }
+" Tim Pope essentials 
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-dispatch'
 Plug 'tpope/vim-endwise'
@@ -69,106 +77,146 @@ Plug 'tpope/vim-surround'
 Plug 'tpope/vim-unimpaired'
 call plug#end()
 
-" Fresh clone or a new Plug line: install whatever is missing on startup, then
-" reload this file so the new plugins load. Needs the network only when
-" something is missing; vim-plug shows its progress window while it runs.
-augroup dotfiles_plug_bootstrap
-  autocmd!
-  autocmd VimEnter * if len(filter(values(g:plugs), '!isdirectory(v:val.dir)'))
-        \| PlugInstall --sync | source $MYVIMRC | endif
-augroup END
-
-" nerdtree is lazy (see its Plug line), so netrw would get directories. Load
-" nerdtree the first time a directory buffer opens, and keep netrw out of it.
-augroup dotfiles_nerdtree_loader
-  autocmd!
-  autocmd VimEnter * silent! autocmd! FileExplorer
-  autocmd BufEnter,BufNew *
-        \  if isdirectory(expand('<amatch>'))
-        \|   call plug#load('nerdtree')
-        \|   execute 'autocmd! dotfiles_nerdtree_loader'
-        \| endif
-augroup END
-
-" ALE: format with prettier on <leader>p (:ALEFix). Not on save, so files in
-" projects that don't use prettier aren't reformatted by accident. ALE prefers
-" a project's node_modules/.bin/prettier over the global one (mise npm:prettier).
-let g:ale_fixers = {
-\   'javascript': ['prettier'],
-\   'javascriptreact': ['prettier'],
-\   'typescript': ['prettier'],
-\   'typescriptreact': ['prettier'],
-\   'json': ['prettier'],
-\   'css': ['prettier'],
-\   'scss': ['prettier'],
-\   'markdown': ['prettier'],
-\   'yaml': ['prettier'],
-\   'graphql': ['prettier'],
-\}
-nmap <leader>p <Plug>(ale_fix)
-
-" Enable filetype plugins
+" --- filetype plugins ---
 filetype plugin on
 filetype indent on
+
+" --- Lazy-load nerdtree file explorer ---
+augroup dotfiles_nerdtree_loader
+    autocmd!
+    autocmd VimEnter * silent! autocmd! FileExplorer
+    autocmd BufEnter,BufNew *
+                \  if isdirectory(expand('<amatch>'))
+                \|   call plug#load('nerdtree')
+                \|   execute 'autocmd! dotfiles_nerdtree_loader'
+                \| endif
+augroup END
+
+" --- Tmux Config ---
+let g:tmux_navigator_save_on_switch = 2
+let g:tmux_navigator_disable_when_zoomed = 1 
+
+" --- ALE Config ---
+let g:ale_linters = {
+            \ 'javascript': ['eslint', 'tsserver'],
+            \ 'javascriptreact': ['eslint', 'tsserver'],
+            \ 'typescript': ['eslint', 'tsserver'],
+            \ 'typescriptreact': ['eslint', 'tsserver'],
+            \ 'graphql': ['eslint', 'gqlint'],
+            \ }
+let g:ale_fixers = {
+            \ '*': ['remove_trailing_lines', 'trim_whitespace'],
+            \   'javascript': ['prettier', 'eslint'],
+            \   'javascriptreact': ['prettier', 'eslint'],
+            \   'typescript': ['prettier', 'eslint'],
+            \   'typescriptreact': ['prettier', 'eslint'],
+            \   'json': ['prettier'],
+            \   'css': ['prettier'],
+            \   'scss': ['prettier'],
+            \   'markdown': ['prettier'],
+            \   'yaml': ['prettier'],
+            \   'graphql': ['prettier'],
+            \}
+let g:ale_fix_on_save = 1
+" Error and warning quick-nav
+nmap <silent> [a <Plug>(ale_previous_wrap)
+nmap <silent> ]a <Plug>(ale_next_wrap)
+
+" --- Snipmate, Gutentags & Tagbar Config ---
+let g:snipMate = {'snippet_version': 1}
+let g:gutentags_ctags_executable = 'ctags'
+let g:gutentags_ctags_exclude = [
+            \ '*.git', 'node_modules', 'build', 'dist', '.next', '*.svg', '*.hg', 'bin', 'bundle', 'vendor'
+            \ 'coverage', '*.min.*', '*.map', '*-lock.json', 'yarn.lock', '.*rc'
+            \ ]
+let g:gutentags_cache_dir = expand('~/.cache/vim/ctags/')       " centralize tag storage
+let g:tagbar_sort = 0                                           " sort by file order, not alphabetical
+let g:tagbar_type_typescript = {
+            \ 'ctagstype': 'typescript',
+            \ 'kinds': [
+            \ 'c:classes',
+            \ 'n:namespaces',
+            \ 'f:functions',
+            \ 'G:generator functions',
+            \ 'v:variables',
+            \ 'm:methods',
+            \ 'p:properties',
+            \ 'i:interfaces',
+            \ 'g:enums',
+            \ 't:types',
+            \ 'a:aliases',
+            \ ],
+            \ 'sro': '.',
+            \ 'kind2scope': {
+            \ 'c': 'class',
+            \ 'n': 'namespace',
+            \ 'i': 'interface',
+            \ 'g': 'enum',
+            \ },
+            \ }
+let g:tagbar_type_typescriptreact = g:tagbar_type_typescript
+nmap <F8> :TagbarToggle<CR>
 
 """"""""""""""""""""""""""""""
 " => Status line
 """"""""""""""""""""""""""""""
-" Always show the status line
-set laststatus=2
-
-" Format the status line
+set laststatus=2 " Show status line
+" Format status line
 set statusline=\ %{HasPaste()}%F%m%r%h\ %w\ \ CWD:\ %{getcwd()}\ \ \ Line:\ %l\ \ Column:\ %c
+" Returns true if paste mode is enabled
+function! HasPaste() abort
+    return &paste ? 'PASTE MODE  ' : ''
+endfunction
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " => Convience
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
-" Ignore case of searches
-set ignorecase
-" Enable mouse in all modes
-set mouse=a
-" Use the OS clipboard by default (on versions compiled with `+clipboard`)
-set clipboard=unnamed
-" Enhance command-line completion
-set wildmenu
-" Allow backspace in insert mode
-set backspace=indent,eol,start
+set ignorecase                      " lowercase search is case-insensitive
+set smartcase                       " uppercase is not
+set mouse=a                         " Enable mouse in all modes
+set clipboard=unnamed               " Use OS clipboard by default
+set wildmenu                        " Enhance command-line completion
+set backspace=indent,eol,start      " Allow backspace in insert mode
+" Turn backup off, since most stuff is in SVN, git etc. anyway...
+set nobackup
+set nowb
+set noswapfile
+
 " Set to auto read when a file is changed from the outside
 set autoread
 augroup vimrc_autoread
-  autocmd!
-  autocmd FocusGained,BufEnter * silent! checktime
+    autocmd!
+    autocmd FocusGained,BufEnter * silent! checktime
 augroup END
 
-" Re-equalize splits when the terminal or tmux pane is resized; vim otherwise
-" keeps the old widths and splits (e.g. vimdiff) end up lopsided.
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" => User interface
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+set cmdheight=1             " command bar height
+set hid                     " A buffer becomes hidden when it is abandoned
+set cursorline              " Highlight current line
+set ruler                   " Always show current position
+set number                  " line numbers
+set hlsearch                " Highlight searches
+set nostartofline           " Don’t reset cursor to start of line when moving around.
+set showmode                " Show the current mode
+set title                   " Show filename in titlebar
+set showcmd                 " Show the (partial) command as it’s being typed
+set whichwrap+=<,>,h,l      " Configure backspace so it acts as it should act
+set incsearch               " Makes search act like search in modern browsers
+set showmatch               " Show matching brackets when text indicator is over them
+set mat=2                   " How many tenths of a second to blink when matching brackets
+set magic                   " For regular expressions turn magic on
+
+" Re-equalize splits when the pane is resized
 augroup vimrc_resize
-  autocmd!
-  autocmd VimResized * wincmd =
+    autocmd!
+    autocmd VimResized * wincmd =
 augroup END
 
-" Wrap long lines in diff windows (vimdiff, git difftool, :diffthis). Entering
-" diff mode turns 'wrap' off, and the vimrc runs before that, so a plain
-" `if &diff` here never fires; DiffUpdated runs after each diff is computed.
-" setwinvar() leaves the current window alone. Line numbers stay on.
-function! s:DiffWrap() abort
-  for l:w in range(1, winnr('$'))
-    if getwinvar(l:w, '&diff')
-      call setwinvar(l:w, '&wrap', 1)
-    endif
-  endfor
-endfunction
-augroup vimrc_diffwrap
-  autocmd!
-  autocmd DiffUpdated * call s:DiffWrap()
-augroup END
-
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => user interface
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-
-" Ignore compiled files
+    " Ignore compiled files
 set wildignore=*.o,*~,*.pyc
 if has("win16") || has("win32")
     set wildignore+=.git\*,.hg\*,.svn\*
@@ -176,146 +224,78 @@ else
     set wildignore+=*/.git/*,*/.hg/*,*/.svn/*,*/.DS_Store
 endif
 
-" Height of the command bar
-set cmdheight=1
-" A buffer becomes hidden when it is abandoned
-set hid
-" Highlight current line
-set cursorline
-" Always show current position
-set ruler
-" Enable line numbers
-set number
-" Highlight searches
-set hlsearch
-" Don’t reset cursor to start of line when moving around.
-set nostartofline
-" Show the current mode
-set showmode
-" Show the filename in the window titlebar
-set title
-" Show the (partial) command as it’s being typed
-set showcmd
-" Configure backspace so it acts as it should act
-set whichwrap+=<,>,h,l
-" Makes search act like search in modern browsers
-set incsearch
-" Don't redraw while executing macros (good performance config)
-set lazyredraw
-" For regular expressions turn magic on
-set magic
-
-
-"" Optimize
-" Optimize for fast terminal connections
-set ttyfast
-" Disable error bells
-" Don’t show the intro message when starting Vim
-set shortmess=atI
-
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => General
+" => Sanity
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Show matching brackets when text indicator is over them
-set showmatch
-" How many tenths of a second to blink when matching brackets
-set mat=2
-" No annoying sound on errors
-set noerrorbells
+set noerrorbells    " No annoying sound on errors
 set novisualbell
 set t_vb=
 set tm=500
+" Optimize
+set ttyfast                 " Optimize for fast terminal connections
+set shortmess=atI           " Don’t show the intro message when starting Vim
+set lazyredraw              " Don't redraw while executing macros
 
 " Properly disable sound on errors on MacVim
 if has("gui_macvim")
-  augroup vimrc_macvim
-    autocmd!
-    autocmd GUIEnter * set vb t_vb=
-  augroup END
+    augroup vimrc_macvim
+        autocmd!
+        autocmd GUIEnter * set vb t_vb=
+    augroup END
 endif
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => Colors and Fonts
+" => Colors, Fonts, Text, Indent
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Enable syntax highlighting
-syntax enable
+silent! colorscheme unokai      " use Monokai preset colortheme
+syntax enable                   " Enable syntax highlighting
+set background=dark             " dark background
+set ffs=unix,dos,mac            " unix standard file type
+set expandtab                   " spaces > tabs
+set smarttab                    " be smart when using tabs ;)
+set ai                          " auto indent
+set si                          " smart indent
+set lbr                         " set linbreak    
+set wrap                        " wrap lines
+set shiftwidth=4                " 1 tab == 4 spaces
+set tabstop=4                   " 1 tab == 4 spaces
 
-set background=dark
-
-" True colour (24-bit). Inside tmux TERM is screen-256color, whose terminfo has
-" no RGB sequences, so spell them out for vim.
+" True colour (24-bit)
 if has('termguicolors')
-  if &term =~# '^screen\|^tmux'
-    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
-    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
-  endif
-  set termguicolors
+    if &term =~# '^screen\|^tmux'
+        let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+        let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+    endif
+    set termguicolors
 endif
 
-" Set extra options when running in GUI mode
-if (&t_Co == 256 || has('gui_running'))
+" GUI mode extra options
+if has('gui_running')
     set guioptions-=T
     set guioptions-=e
-    set t_Co=256
     set guitablabel=%M\ %t
 endif
-
-silent! colorscheme unokai
-
-" Use Unix as the standard file type
-set ffs=unix,dos,mac
-
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => Files, backups and undo
+" => Search, tabs, windows and buffers
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Turn backup off, since most stuff is in SVN, git etc. anyway...
-set nobackup
-set nowb
-set noswapfile
-
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => Text, tab and indent related
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Use spaces instead of tabs
-set expandtab
-
-" Be smart when using tabs ;)
-set smarttab
-
-" 1 tab == 4 spaces
-set shiftwidth=4
-set tabstop=4
-
-" Linebreak on 500 characters
-set lbr
-set tw=500
-
-set ai "Auto indent
-set si "Smart indent
-set wrap "Wrap lines
-
-
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => Moving around, tabs, windows and buffers
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Map <Space> to / (search) and Ctrl-<Space> to ? (backwards search)
-" Terminals send Ctrl-Space as <C-@> / <Nul>, not <C-space>
-noremap <space> /
-noremap <C-@> ?
-
-
-" <C-h/j/k/l> window navigation is provided by vim-tmux-navigator (line 36)
-
-" Close the current buffer (tabclose only when another tab is left, so gT still runs)
-noremap <leader>bd :Bclose<cr>:if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>gT
-
-" Close all the buffers
-noremap <leader>ba :bufdo bd<cr>
-
+" Search - map <space> to / (search) and  Ctrl-<space> to ? (backwards search)
+noremap <space> /                                               
+noremap <C-@> ?                                             
+" Buffers
 noremap <leader>l :bnext<cr>
 noremap <leader>h :bprevious<cr>
-
-" Useful mappings for managing tabs
+" close current buffer
+noremap <leader>bd :Bclose<cr>:if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>gT
+" close all buffers
+noremap <leader>ba :bufdo bd<cr>
+" opens a new tab with the current buffer's path
+noremap <leader>te :tabedit <C-r>=expand("%:p:h")<cr>/
+" switch CWD to the directory of the open buffer
+noremap <leader>cd :cd %:p:h<cr>:pwd<cr>                  
+" Switching between buffers
+set switchbuf=useopen,usetab,newtab                         
+set stal=2
+" Tabs
 noremap <leader>tn :tabnew<cr>
 noremap <leader>to :tabonly<cr>
 noremap <leader>tc :if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>
@@ -326,64 +306,17 @@ noremap <leader>t<leader> :tabnext
 let g:lasttab = 1
 nnoremap <Leader>tl :exe "tabn ".g:lasttab<CR>
 augroup vimrc_lasttab
-  autocmd!
-  autocmd TabLeave * let g:lasttab = tabpagenr()
+    autocmd!
+    autocmd TabLeave * let g:lasttab = tabpagenr()
 augroup END
 
-
-" Opens a new tab with the current buffer's path
-" Super useful when editing files in the same directory
-noremap <leader>te :tabedit <C-r>=expand("%:p:h")<cr>/
-
-" Switch CWD to the directory of the open buffer
-noremap <leader>cd :cd %:p:h<cr>:pwd<cr>
-
-" Specify the behavior when switching between buffers
-set switchbuf=useopen,usetab,newtab
-set stal=2
-
-" Return to last edit position when opening files (You want this!)
+" Return to last edit position when opening files
 augroup vimrc_restore_pos
-  autocmd!
-  autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif
+    autocmd!
+    autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif
 augroup END
 
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => Editing mappings
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Remap VIM 0 to first non-blank character
-noremap 0 ^
-
-" Move a line of text using ALT+[jk] or Command+[jk] on mac
-nnoremap <M-j> mz:m+<cr>`z
-nnoremap <M-k> mz:m-2<cr>`z
-vnoremap <M-j> :m'>+<cr>`<my`>mzgv`yo`z
-vnoremap <M-k> :m'<-2<cr>`>my`<mzgv`yo`z
-
-" Recursive on purpose: these reuse the <M-j>/<M-k> mappings above.
-if has("mac") || has("macunix")
-  nmap <D-j> <M-j>
-  nmap <D-k> <M-k>
-  vmap <D-j> <M-j>
-  vmap <D-k> <M-k>
-endif
-
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => Spell checking
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Pressing ,ss will toggle and untoggle spell checking
-noremap <leader>ss :setlocal spell!<cr>
-
-" Shortcuts using <leader>
-noremap <leader>sn ]s
-noremap <leader>sp [s
-noremap <leader>sa zg
-noremap <leader>s? z=
-
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" => Helper functions
-"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-" Don't close window, when deleting a buffer
+" Don't close window when deleting a buffer
 command! Bclose call <SID>BufcloseCloseIt()
 function! <SID>BufcloseCloseIt()
     let l:currentBufNum = bufnr("%")
@@ -404,11 +337,32 @@ function! <SID>BufcloseCloseIt()
     endif
 endfunction
 
-" Returns true if paste mode is enabled
-function! HasPaste()
-    if &paste
-        return 'PASTE MODE  '
-    endif
-    return ''
-endfunction
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" => Editing mappings
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" Remap VIM 0 to first non-blank character
+noremap 0 ^
 
+" Move a line of text using ALT+[jk] or Command+[jk] on mac
+nnoremap <M-j> mz:m+<cr>`z
+nnoremap <M-k> mz:m-2<cr>`z
+vnoremap <M-j> :m'>+<cr>`<my`>mzgv`yo`z
+vnoremap <M-k> :m'<-2<cr>`>my`<mzgv`yo`z
+" Recursive on purpose: these reuse the <M-j>/<M-k> mappings above.
+if has("mac") || has("macunix")
+    nmap <D-j> <M-j>
+    nmap <D-k> <M-k>
+    vmap <D-j> <M-j>
+    vmap <D-k> <M-k>
+endif
+
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" => Spell check
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" Pressing <leader>ss will toggle spell checking
+noremap <leader>ss :setlocal spell!<cr>
+" Shortcuts using <leader>
+noremap <leader>sn ]s
+noremap <leader>sp [s
+noremap <leader>sa zg
+noremap <leader>s? z=
