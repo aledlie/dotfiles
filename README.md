@@ -16,8 +16,8 @@ exec zsh              # start a fresh shell
   conflicting file into `~/.dotfiles.backup/<timestamp>-<pid>/`. Run `make backup`
   first if you also want a copy that leaves the originals in place.
 - **Re-running is safe.** Links that already point into the repo are skipped.
-- **Vim plugins are not in the repo.** Open vim and run `:PlugInstall` (see
-  [Vim plugins](#vim-plugins)).
+- **Vim plugins are not in the repo.** The first time you open vim, it installs
+  them (see [Vim plugins](#vim-plugins)).
 - **The repo can live anywhere.** The shell works out its location from the
   symlinks. To install from somewhere else, run `DOTFILES_DIR=/path make install`.
 
@@ -26,13 +26,17 @@ exec zsh              # start a fresh shell
 vim-plug itself is committed (`vim/vim/autoload/plug.vim`); the plugins are not.
 They install into `vim/plugin/` inside the repo, which is gitignored:
 
+When vim starts and a plugin listed in `vim/vimrc` is missing (a fresh clone, or
+a new `Plug` line), it runs `:PlugInstall` first, which needs the network. To
+manage them by hand:
+
 ```bash
-vim +PlugInstall +qall    # first install, and after adding a Plug line
+vim +PlugInstall +qall    # install anything missing
 vim +PlugUpdate +qall     # update
 vim +PlugClean +qall      # remove plugins no longer listed in vimrc
 ```
 
-Until the first `:PlugInstall`, vim starts without them. Some plugins need
+Some plugins need
 outside tools: fzf.vim uses Homebrew's fzf when it is there, and otherwise
 vim-plug downloads its own; tagbar needs universal-ctags; ALE runs whichever
 linters are on PATH or in a project's `node_modules/.bin` (shellcheck, eslint,

@@ -65,6 +65,15 @@ Plug 'tpope/vim-surround'
 Plug 'tpope/vim-unimpaired'
 call plug#end()
 
+" Fresh clone or a new Plug line: install whatever is missing on startup, then
+" reload this file so the new plugins load. Needs the network only when
+" something is missing; vim-plug shows its progress window while it runs.
+augroup dotfiles_plug_bootstrap
+  autocmd!
+  autocmd VimEnter * if len(filter(values(g:plugs), '!isdirectory(v:val.dir)'))
+        \| PlugInstall --sync | source $MYVIMRC | endif
+augroup END
+
 " ALE: format with prettier on <leader>p (:ALEFix). Not on save, so files in
 " projects that don't use prettier aren't reformatted by accident. ALE prefers
 " a project's node_modules/.bin/prettier over the global one (mise npm:prettier).
@@ -275,31 +284,31 @@ set wrap "Wrap lines
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " Map <Space> to / (search) and Ctrl-<Space> to ? (backwards search)
 " Terminals send Ctrl-Space as <C-@> / <Nul>, not <C-space>
-map <space> /
-map <C-@> ?
+noremap <space> /
+noremap <C-@> ?
 
 
 " <C-h/j/k/l> window navigation is provided by vim-tmux-navigator (line 36)
 
-" Close the current buffer (silent! so gT still runs when this is the last tab)
-map <leader>bd :Bclose<cr>:if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>gT
+" Close the current buffer (tabclose only when another tab is left, so gT still runs)
+noremap <leader>bd :Bclose<cr>:if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>gT
 
 " Close all the buffers
-map <leader>ba :bufdo bd<cr>
+noremap <leader>ba :bufdo bd<cr>
 
-map <leader>l :bnext<cr>
-map <leader>h :bprevious<cr>
+noremap <leader>l :bnext<cr>
+noremap <leader>h :bprevious<cr>
 
 " Useful mappings for managing tabs
-map <leader>tn :tabnew<cr>
-map <leader>to :tabonly<cr>
-map <leader>tc :if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>
-map <leader>tm :tabmove
-map <leader>t<leader> :tabnext
+noremap <leader>tn :tabnew<cr>
+noremap <leader>to :tabonly<cr>
+noremap <leader>tc :if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>
+noremap <leader>tm :tabmove
+noremap <leader>t<leader> :tabnext
 
 " Let 'tl' toggle between this and the last accessed tab
 let g:lasttab = 1
-nmap <Leader>tl :exe "tabn ".g:lasttab<CR>
+nnoremap <Leader>tl :exe "tabn ".g:lasttab<CR>
 augroup vimrc_lasttab
   autocmd!
   autocmd TabLeave * let g:lasttab = tabpagenr()
@@ -308,10 +317,10 @@ augroup END
 
 " Opens a new tab with the current buffer's path
 " Super useful when editing files in the same directory
-map <leader>te :tabedit <C-r>=expand("%:p:h")<cr>/
+noremap <leader>te :tabedit <C-r>=expand("%:p:h")<cr>/
 
 " Switch CWD to the directory of the open buffer
-map <leader>cd :cd %:p:h<cr>:pwd<cr>
+noremap <leader>cd :cd %:p:h<cr>:pwd<cr>
 
 " Specify the behavior when switching between buffers
 set switchbuf=useopen,usetab,newtab
@@ -327,14 +336,15 @@ augroup END
 " => Editing mappings
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " Remap VIM 0 to first non-blank character
-map 0 ^
+noremap 0 ^
 
 " Move a line of text using ALT+[jk] or Command+[jk] on mac
-nmap <M-j> mz:m+<cr>`z
-nmap <M-k> mz:m-2<cr>`z
-vmap <M-j> :m'>+<cr>`<my`>mzgv`yo`z
-vmap <M-k> :m'<-2<cr>`>my`<mzgv`yo`z
+nnoremap <M-j> mz:m+<cr>`z
+nnoremap <M-k> mz:m-2<cr>`z
+vnoremap <M-j> :m'>+<cr>`<my`>mzgv`yo`z
+vnoremap <M-k> :m'<-2<cr>`>my`<mzgv`yo`z
 
+" Recursive on purpose: these reuse the <M-j>/<M-k> mappings above.
 if has("mac") || has("macunix")
   nmap <D-j> <M-j>
   nmap <D-k> <M-k>
@@ -346,13 +356,13 @@ endif
 " => Spell checking
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " Pressing ,ss will toggle and untoggle spell checking
-map <leader>ss :setlocal spell!<cr>
+noremap <leader>ss :setlocal spell!<cr>
 
 " Shortcuts using <leader>
-map <leader>sn ]s
-map <leader>sp [s
-map <leader>sa zg
-map <leader>s? z=
+noremap <leader>sn ]s
+noremap <leader>sp [s
+noremap <leader>sa zg
+noremap <leader>s? z=
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " => Helper functions
