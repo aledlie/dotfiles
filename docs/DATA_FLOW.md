@@ -111,7 +111,8 @@ Terminal starts → exec zsh
   │     ├─ Source ~/.config/dotfiles/local.sh if present (per-machine
   │     │    overrides such as CODE_DIR; outside the repo; DOTFILES_LOCAL renames it)
   │     ├─ _dotfiles_hoist_path: prepend ~/.local/bin, pub-cache, cargo, GOPATH,
-  │     │    Homebrew (`brew shellenv`, shared by bash and zsh), mise shims
+  │     │    Homebrew (`brew shellenv` from /opt/homebrew, /usr/local or
+  │     │    Linuxbrew, first found; shared by bash and zsh), mise shims
   │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
   │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
   │     │    the OBTOOL API key at most once an hour
@@ -122,7 +123,8 @@ Terminal starts → exec zsh
   │     ├─ [full] Load dircolors (with file existence guard)
   │     ├─ [full] Source aliases.sh (with file existence guard)
   │     ├─ [full] Source git-prompt.sh with git settings (with file existence guard)
-  │     ├─ [full] Configure chruby (auto-switch, needs a terminal)
+  │     ├─ [full] Configure chruby (auto-switch, needs a terminal; from
+  │     │    $HOMEBREW_PREFIX or /usr/local/share/chruby)
   │     ├─ [full] Setup direnv hook
   │     ├─ Source doppler-secrets.sh → exports Doppler project names and
   │     │    defines helpers; secrets are fetched lazily on first read
