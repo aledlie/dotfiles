@@ -120,7 +120,6 @@ Terminal starts → exec zsh
   │     ├─ [full] Load dircolors (with file existence guard)
   │     ├─ [full] Source aliases.sh (with file existence guard)
   │     ├─ [full] Source git-prompt.sh with git settings (with file existence guard)
-  │     ├─ Configure NVM (Node Version Manager, lazy stub)
   │     ├─ [full] Configure chruby (auto-switch, needs a terminal)
   │     ├─ [full] Setup direnv hook
   │     ├─ Source doppler-secrets.sh → exports Doppler project names and

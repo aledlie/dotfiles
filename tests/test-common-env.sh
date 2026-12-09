@@ -73,9 +73,6 @@ fi
 # pipx default python (review 2026-12-08, item 3): set only to a real interpreter
 _check "PIPX_DEFAULT_PYTHON unset or executable" '[ -z "${PIPX_DEFAULT_PYTHON:-}" ] || [ -x "$PIPX_DEFAULT_PYTHON" ]'
 
-# NVM
-_check "NVM_DIR is set" '[ -n "$NVM_DIR" ]'
-
 # Sourcing chain: functions.sh and aliases.sh loaded
 _check "functions.sh loaded (load_doppler_cache defined)" 'type load_doppler_cache'
 _check "aliases.sh loaded (ll alias exists)" 'alias ll'
