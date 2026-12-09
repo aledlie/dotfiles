@@ -4,8 +4,8 @@
 
 ### High (P2)
 
-- **Work through the 2026-12-08 review findings** — 7 open items in
-  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (21 of 28 fixed 2026-12-09), led by
+- **Work through the 2026-12-08 review findings** — 6 open items in
+  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (22 of 28 fixed 2026-12-09), led by
   Linux portability (osxkeychain, pbcopy, `/opt/homebrew` paths).
   Items 16 and 18 duplicate entries below.
 
