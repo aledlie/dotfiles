@@ -1,15 +1,15 @@
 # Zsh-specific settings
 setopt AUTO_CD              # cd by typing directory name if it's not a command
-setopt CORRECT_ALL          # autocorrect commands
 setopt AUTO_LIST            # automatically list choices on ambiguous completion
 setopt AUTO_MENU            # automatically use menu completion
 setopt ALWAYS_TO_END        # move cursor to end if word had one match
+setopt CORRECT              # autocorrect commands
 setopt HIST_VERIFY          # show command with history expansion to user before running it
-setopt SHARE_HISTORY        # share command history data
 setopt HIST_EXPIRE_DUPS_FIRST
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_FIND_NO_DUPS
 setopt HIST_SAVE_NO_DUPS
+setopt SHARE_HISTORY        # share command history data
 
 HISTFILE="$HOME/.zsh_history"
 
