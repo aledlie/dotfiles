@@ -11,6 +11,25 @@ case "$OSTYPE" in
   *)        export PLATFORM="$OSTYPE" ;;
 esac
 
+# ---------- load mode ----------
+# zsh sources this file from zshenv, i.e. for EVERY zsh — scripts and `zsh -c`
+# included — and zsh expands aliases in scripts, so `ls`/`cat`/`code` used to
+# change meaning inside them. Interactive and login shells get the full setup;
+# any other shell gets only the environment (PATH, exports, the nvm stub and
+# Doppler helpers) and skips aliases, prompt support, shell functions and the
+# pyenv/direnv/chruby hooks. This is the same interactive-or-login rule
+# bash/bashrc applies before sourcing this file at all.
+# Set DOTFILES_FULL_INIT=1 before sourcing to force the full setup (the tests do).
+_dotfiles_full="${DOTFILES_FULL_INIT:-}"
+case $- in *i*) _dotfiles_full=1 ;; esac
+if [ -z "$_dotfiles_full" ]; then
+  if [ -n "${ZSH_VERSION:-}" ]; then
+    [[ -o login ]] && _dotfiles_full=1
+  elif [ -n "${BASH_VERSION:-}" ]; then
+    shopt -q login_shell && _dotfiles_full=1
+  fi
+fi
+
 # ---------- PATH ----------
 # Laid down here, before everything below that resolves a tool through PATH: the
 # GNU-ls probe, dircolors, pyenv and direnv all do. bash/bash_profile used to
@@ -85,6 +104,14 @@ export HISTSIZE=50000
 export HISTFILESIZE=100000
 export SAVEHIST=50000
 
+# Cache dir for expensive shell-init evaluations (dircolors, pyenv init, tput).
+export DOTFILES_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"
+[[ -d "$DOTFILES_CACHE_DIR" ]] || mkdir -p "$DOTFILES_CACHE_DIR"
+
+# Interactive/login only from here to the end of the git-prompt block (see
+# "load mode" above).
+if [ -n "$_dotfiles_full" ]; then
+
 # Enable color support for GNU ls if available (-d . so the probe never
 # lists a large working directory at shell start)
 if ls --color=auto -d . >/dev/null 2>&1; then
@@ -92,10 +119,6 @@ if ls --color=auto -d . >/dev/null 2>&1; then
 else
   alias _plain_ls='ls -G'
 fi
-
-# Cache dir for expensive shell-init evaluations (dircolors, pyenv init, tput).
-export DOTFILES_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"
-[[ -d "$DOTFILES_CACHE_DIR" ]] || mkdir -p "$DOTFILES_CACHE_DIR"
 
 # Load dircolors if available (GNU coreutils, not on macOS by default).
 # Cache the eval output; regenerate when the source file changes.
@@ -129,6 +152,8 @@ unset _dircolors_bin
   export GIT_PS1_SHOWUPSTREAM="auto"
 }
 
+fi  # _dotfiles_full (ls colors, dircolors, aliases, git prompt)
+
 # ---------- dev dependency sanity ----------
 
 # nvm, loaded on first use rather than at shell start.
@@ -157,8 +182,9 @@ if [ -s "$_NVM_SH" ]; then
   }
 fi
 
-# chruby configuration - auto-switch Ruby versions (skip in non-interactive shells)
-if [[ "$OSTYPE" == "darwin"* ]] && [[ -t 0 ]]; then
+# chruby configuration - auto-switch Ruby versions (interactive/login shells
+# with a terminal only)
+if [[ "$OSTYPE" == "darwin"* ]] && [ -n "$_dotfiles_full" ] && [[ -t 0 ]]; then
   _chruby_sh="/opt/homebrew/opt/chruby/share/chruby/chruby.sh"
   _chruby_auto="/opt/homebrew/opt/chruby/share/chruby/auto.sh"
   [[ -f "$_chruby_sh" ]] && source "$_chruby_sh"
@@ -171,8 +197,10 @@ fi
 # the Homebrew python it runs on, which fails to import pyexpat on macOS 26.
 export PIPX_DEFAULT_PYTHON="$PYENV_ROOT/versions/3.14.0/bin/python3"
 
-# Python via pyenv (PYENV_ROOT and the shims are set up in the PATH section above)
-if command -v pyenv >/dev/null 2>&1; then
+# Python via pyenv (PYENV_ROOT and the shims are set up in the PATH section above).
+# Scripts need only the shims, which are on PATH in every shell; `pyenv init`
+# adds the `pyenv` shell function (for `pyenv shell`), so it is interactive/login only.
+if [ -n "$_dotfiles_full" ] && command -v pyenv >/dev/null 2>&1; then
   _pyenv_shell=""
   [[ -n "${ZSH_VERSION:-}" ]] && _pyenv_shell="zsh"
   [[ -n "${BASH_VERSION:-}" ]] && _pyenv_shell="bash"
@@ -215,7 +243,8 @@ fi
 # Only one direnv exists here (/opt/homebrew/bin), and a brew upgrade rewrites the
 # binary and so invalidates this. If a second install ever appears on PATH, key
 # the cache on the resolved path rather than just its mtime.
-if command -v direnv >/dev/null 2>&1; then
+# The hook runs from the prompt, so only interactive/login shells install it.
+if [ -n "$_dotfiles_full" ] && command -v direnv >/dev/null 2>&1; then
   _direnv_shell=""
   [[ -n "${ZSH_VERSION:-}" ]] && _direnv_shell="zsh"
   [[ -n "${BASH_VERSION:-}" ]] && _direnv_shell="bash"
@@ -239,5 +268,12 @@ fi
 # available is what lets zsh/zprofile re-run the same ordering after path_helper
 # instead of reimplementing it.
 
+# Doppler helpers load in every shell: zsh scripts call `secret` and
+# `_doppler_ensure_cache` directly, and sourcing fetches nothing.
 [[ -f "$SHELL_DIR/doppler-secrets.sh" ]] && source "$SHELL_DIR/doppler-secrets.sh"
-[[ -f "$SHELL_DIR/functions.sh" ]] && source "$SHELL_DIR/functions.sh"
+# Interactive helpers (mkcd, extract, backup, ...) — kept out of scripts so a
+# function can't shadow a same-named command there.
+if [ -n "$_dotfiles_full" ] && [[ -f "$SHELL_DIR/functions.sh" ]]; then
+  source "$SHELL_DIR/functions.sh"
+fi
+unset _dotfiles_full

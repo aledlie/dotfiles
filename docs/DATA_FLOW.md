@@ -98,22 +98,25 @@ Terminal starts → exec zsh
   │  └─ source shell/common.sh
   │     │
   │     ├─ Detect $PLATFORM (macos/linux, from $OSTYPE)
+  │     ├─ Pick load mode: full for interactive or login shells (or
+  │     │    DOTFILES_FULL_INIT=1), environment-only otherwise. Steps marked
+  │     │    [full] below are skipped in scripts and `zsh -c`
   │     ├─ Add to PATH: Homebrew, local, cargo, pub-cache, GOPATH, etc.
-  │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, DEBUG, PROTOCOL, COMPRESSION,
+  │     ├─ Source otel.sh → export OTEL vars (CONFIG_DIR, PROTOCOL, COMPRESSION,
   │     │    TIMEOUT, ENDPOINT default) + OBTOOL_API_URL; interactive shells sync
   │     │    the OBTOOL API key at most once an hour
   │     ├─ Export shell quality-of-life (EDITOR, VISUAL, HISTSIZE, SAVEHIST)
-  │     ├─ Setup ls colors (with file existence guard)
-  │     ├─ Load dircolors (with file existence guard)
-  │     ├─ Source aliases.sh (with file existence guard)
-  │     ├─ Source git-prompt.sh with git settings (with file existence guard)
-  │     ├─ Configure NVM (Node Version Manager)
-  │     ├─ Configure chruby (auto-switch, interactive only)
-  │     ├─ Configure pyenv (Python version management, cached init)
-  │     ├─ Setup direnv hook
+  │     ├─ [full] Setup ls colors (with file existence guard)
+  │     ├─ [full] Load dircolors (with file existence guard)
+  │     ├─ [full] Source aliases.sh (with file existence guard)
+  │     ├─ [full] Source git-prompt.sh with git settings (with file existence guard)
+  │     ├─ Configure NVM (Node Version Manager, lazy stub)
+  │     ├─ [full] Configure chruby (auto-switch, needs a terminal)
+  │     ├─ [full] Configure pyenv init (cached; shims are on PATH in every mode)
+  │     ├─ [full] Setup direnv hook
   │     ├─ Source doppler-secrets.sh → exports Doppler project names and
   │     │    defines helpers; secrets are fetched lazily on first read
-  │     └─ Source functions.sh (with file existence guard)
+  │     └─ [full] Source functions.sh (with file existence guard)
   │
   ├─ .zprofile (login shells only)
   │
@@ -158,7 +161,7 @@ Terminal starts → exec bash -l
 
 **Key insights:**
 - **No generated files:** Both shells bootstrap from their symlinked repo files (`shell/zsh/zshenv`, `shell/bash/bashrc`); install.sh only creates symlinks
-- **Zsh:** All exports available everywhere (scripts, cron, login, interactive) via `.zshenv`
+- **Zsh:** PATH, exports and Doppler helpers available everywhere (scripts, cron, login, interactive) via `.zshenv`; aliases, shell functions and tool hooks only in interactive or login shells, so they never change what a command means inside a script
 - **Bash:** Bootstrap lives in `.bashrc`; login shells pick it up because `.bash_profile` sources `.bashrc`. Non-interactive non-login bash still needs separate sourcing
 - **Runtime values:** `$PLATFORM` (set by common.sh) and everything using `$HOME`/`$USER` are computed on each shell start, never baked in; machine arch/OS detection lives in install.sh (install-time only)
 - **File guards:** All sourcing operations check file existence before loading, preventing errors during fresh installs

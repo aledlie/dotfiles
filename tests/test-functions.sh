@@ -32,7 +32,7 @@ run_fn_checks() {
   tmpfile=$(mktemp "${TMPDIR:-/tmp}/fn-test-XXXXXX.sh")
 
   # Probe line first (needs interpolation); the heredoc below stays single-quoted
-  printf 'export DOTFILES_DIR=%q\n' "$DOTFILES_DIR" > "$tmpfile"
+  printf 'export DOTFILES_DIR=%q SHELL_DIR=%q\nDOTFILES_FULL_INIT=1\n' "$DOTFILES_DIR" "$DOTFILES_DIR/shell" > "$tmpfile"
 
   # Pass shell-specific command via env var so heredoc can stay single-quoted
   cat >> "$tmpfile" <<'SCRIPT'

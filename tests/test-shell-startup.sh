@@ -39,7 +39,7 @@ run_shell_checks() {
   tmpfile=$(mktemp "${TMPDIR:-/tmp}/shell-test-XXXXXX.sh")
 
   # Write the probe (source line) separately to avoid unquoted heredoc expansion
-  printf 'export DOTFILES_DIR=%q\nsource "$DOTFILES_DIR/shell/common.sh"\n\n' "$DOTFILES_DIR" > "$tmpfile"
+  printf 'export DOTFILES_DIR=%q SHELL_DIR=%q\nDOTFILES_FULL_INIT=1\nsource "$DOTFILES_DIR/shell/common.sh"\n\n' "$DOTFILES_DIR" "$DOTFILES_DIR/shell" > "$tmpfile"
 
   cat >> "$tmpfile" <<'SCRIPT'
 _check() {
