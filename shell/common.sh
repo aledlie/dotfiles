@@ -19,7 +19,7 @@ fi
 # Sourced before the defaults below, so its values win. Must parse in bash and
 # zsh; plain exports, no secrets. DOTFILES_LOCAL overrides the path.
 _dotfiles_local="${DOTFILES_LOCAL:-${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/local.sh}"
-[[ -f "$_dotfiles_local" ]] && source "$_dotfiles_local"
+[[ -f "$_dotfiles_local" ]] && . "$_dotfiles_local"
 unset _dotfiles_local
 
 # ---------- environment ----------
@@ -40,8 +40,8 @@ export DOTFILES_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles"
 # Mirrors mise's own data-dir resolution; not exported.
 _dotfiles_mise_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
 
-[[ -f "$SHELL_DIR/doppler-secrets.sh" ]] && source "$SHELL_DIR/doppler-secrets.sh"
-[[ -f "$SHELL_DIR/otel.sh" ]] && source "$SHELL_DIR/otel.sh"
+[[ -f "$SHELL_DIR/doppler-secrets.sh" ]] && . "$SHELL_DIR/doppler-secrets.sh"
+[[ -f "$SHELL_DIR/otel.sh" ]] && . "$SHELL_DIR/otel.sh"
 
 # ---------- PATH ----------
 # Prepend, moving an existing entry to the front.
@@ -95,11 +95,11 @@ if [[ -n "$_dotfiles_full" ]]; then
     "$@" > "$cache.$$" && mv -f "$cache.$$" "$cache" || { rm -f "$cache.$$"; return 1; }
   }
 
-  [[ -f "$SHELL_DIR/functions.sh" ]] && source "$SHELL_DIR/functions.sh"
-  [[ -f "$SHELL_DIR/aliases.sh" ]] && source "$SHELL_DIR/aliases.sh"
+  [[ -f "$SHELL_DIR/functions.sh" ]] && . "$SHELL_DIR/functions.sh"
+  [[ -f "$SHELL_DIR/aliases.sh" ]] && . "$SHELL_DIR/aliases.sh"
 
   if [[ -f "$DOTFILES_DIR/git/git-prompt.sh" ]]; then
-    source "$DOTFILES_DIR/git/git-prompt.sh"
+    . "$DOTFILES_DIR/git/git-prompt.sh"
     export GIT_PS1_SHOWDIRTYSTATE=1 GIT_PS1_SHOWSTASHSTATE=1 \
       GIT_PS1_SHOWUNTRACKEDFILES=1 GIT_PS1_SHOWUPSTREAM="auto"
   fi
@@ -115,7 +115,7 @@ if [[ -n "$_dotfiles_full" ]]; then
   _dircolors_bin="$(command -v dircolors || command -v gdircolors || true)"
   if [[ -n "$_dircolors_bin" && -f "$SHELL_DIR/dircolors" ]] &&
      _dotfiles_cache dircolors.sh "$SHELL_DIR/dircolors" "$_dircolors_bin" "$SHELL_DIR/dircolors"; then
-    source "$DOTFILES_CACHE_DIR/dircolors.sh"
+    . "$DOTFILES_CACHE_DIR/dircolors.sh"
   fi
   unset _dircolors_bin
 
@@ -125,7 +125,7 @@ if [[ -n "$_dotfiles_full" ]]; then
   _direnv_bin="$(command -v direnv || true)"
   if [[ -n "$_direnv_shell" && -n "$_direnv_bin" ]] &&
      _dotfiles_cache "direnv-hook.$_direnv_shell.sh" "$_direnv_bin" direnv hook "$_direnv_shell"; then
-    source "$DOTFILES_CACHE_DIR/direnv-hook.$_direnv_shell.sh"
+    . "$DOTFILES_CACHE_DIR/direnv-hook.$_direnv_shell.sh"
   fi
   unset _direnv_shell _direnv_bin
   unset -f _dotfiles_cache
