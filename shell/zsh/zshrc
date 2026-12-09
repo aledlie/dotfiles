@@ -34,14 +34,6 @@ autoload -Uz compinit
 # Case insensitive completion
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 
-export OTEL_CONFIG_DIR="$HOME/.claude"
-
-# OTLP ingest endpoint for processes started from this shell. Claude Code hooks
-# never see it: the CLI strips every OTEL_* variable from hook processes, so the
-# detached shipper (hooks/lib/shipper/span-shipper.ts) reads the endpoint from
-# ~/.claude/settings.json instead. ~/.claude/README.md § Hook environment.
-export OTEL_EXPORTER_OTLP_ENDPOINT="${OTEL_EXPORTER_OTLP_ENDPOINT:-https://ingest.integritystudio.ai}"
-
 zmodload zsh/datetime
 
 # Sync OBTOOL API key (throttled to once per hour)
