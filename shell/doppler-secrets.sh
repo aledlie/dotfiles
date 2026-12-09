@@ -361,8 +361,9 @@ unload_doppler_cache() {
 
 
 # zsh-only helpers live in shell/zsh/ — bash can't parse their syntax.
-if [[ -n "${ZSH_VERSION:-}" ]] && [[ -f "${SHELL_DIR:-$HOME/dotfiles/shell}/zsh/doppler-secrets.zsh" ]]; then
-  source "${SHELL_DIR:-$HOME/dotfiles/shell}/zsh/doppler-secrets.zsh"
+# SHELL_DIR is always set: common.sh returns before sourcing this file without it.
+if [[ -n "${ZSH_VERSION:-}" ]] && [[ -f "$SHELL_DIR/zsh/doppler-secrets.zsh" ]]; then
+  source "$SHELL_DIR/zsh/doppler-secrets.zsh"
 fi
 
 # No fetch at shell start. Every reader calls _doppler_ensure_cache first, so the
