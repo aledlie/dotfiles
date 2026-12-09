@@ -21,19 +21,18 @@ Plug 'leafgarland/typescript-vim' " required by vim-jsx-pretty for TSX indent/sy
 Plug 'MaxMEllon/vim-jsx-pretty'
 
 " Ruby
-Plug 'tpope/vim-rails'
-Plug 'vim-ruby/vim-ruby'
+" Plug 'tpope/vim-rails'
+" Plug 'vim-ruby/vim-ruby'
 
 " Other useful plugins
 Plug 'jparise/vim-graphql' " Optional, for GraphQL highlighting
 Plug 'styled-components/vim-styled-components', { 'branch': 'main' } " Optional, for styled components
-Plug 'augmentcode/augment.vim'
+"Plug 'augmentcode/augment.vim'
 
-" Colors
-" solarized8: true-colour Solarized (the original altercation/vim-colors-solarized
-" only defines 256-colour values, so it breaks under termguicolors)
-Plug 'lifepillar/vim-solarized8'
-Plug 'morhetz/gruvbox'
+" Color schemas
+" Plug 'lifepillar/vim-solarized8'
+" Plug 'morhetz/gruvbox'
+" Plug 'tpope/vim-vividchalk'
 
 " Vimawesome Plugins
 Plug 'christoomey/vim-tmux-navigator'
@@ -63,7 +62,6 @@ Plug 'tpope/vim-fugitive'
 Plug 'tpope/vim-repeat'
 Plug 'tpope/vim-surround'
 Plug 'tpope/vim-unimpaired'
-Plug 'tpope/vim-vividchalk'
 call plug#end()
 
 " Enable filetype plugins
@@ -196,7 +194,6 @@ if (&t_Co == 256 || has('gui_running'))
     set guitablabel=%M\ %t
 endif
 
-" silent! — plugin may be absent on a fresh install (before :PlugInstall)
 silent! colorscheme unokai
 
 " Use Unix as the standard file type
