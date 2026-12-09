@@ -2,8 +2,6 @@
 " Alyshia's vimrc 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
-" Make Vim more useful
-set nocompatible
 " Set <leader> key to , instead of \
 let mapleader = ","
 
@@ -41,7 +39,7 @@ augroup END
 call plug#begin(s:dotfiles . '/vim/plugin')
 " TSX 
 Plug 'pangloss/vim-javascript'
-Plug 'leafgarland/typescript-vim' " vim-jsx-pretty dependency
+Plug 'leafgarland/typescript-vim' " TypeScript syntax/indent
 Plug 'MaxMEllon/vim-jsx-pretty'
 " Misc
 Plug 'jparise/vim-graphql'                                              " GraphQL highlighting
@@ -75,11 +73,7 @@ Plug 'tpope/vim-fugitive'
 Plug 'tpope/vim-repeat'
 Plug 'tpope/vim-surround'
 Plug 'tpope/vim-unimpaired'
-call plug#end()
-
-" --- filetype plugins ---
-filetype plugin on
-filetype indent on
+call plug#end()                         " also enables filetype plugin/indent + syntax
 
 " --- Lazy-load nerdtree file explorer ---
 augroup dotfiles_nerdtree_loader
@@ -94,7 +88,11 @@ augroup END
 
 " --- Tmux Config ---
 let g:tmux_navigator_save_on_switch = 2
-let g:tmux_navigator_disable_when_zoomed = 1 
+let g:tmux_navigator_disable_when_zoomed = 1
+
+" --- indentLine Config ---
+" indentLine sets conceallevel=2, which hides JSON quotes and Markdown markup
+let g:indentLine_fileTypeExclude = ['json', 'jsonc', 'markdown']
 
 " --- ALE Config ---
 let g:ale_linters = {
@@ -126,36 +124,12 @@ nmap <silent> ]a <Plug>(ale_next_wrap)
 let g:snipMate = {'snippet_version': 1}
 let g:gutentags_ctags_executable = 'ctags'
 let g:gutentags_ctags_exclude = [
-            \ '*.git', 'node_modules', 'build', 'dist', '.next', '*.svg', '*.hg', 'bin', 'bundle', 'vendor'
+            \ '*.git', 'node_modules', 'build', 'dist', '.next', '*.svg', '*.hg', 'bin', 'bundle', 'vendor',
             \ 'coverage', '*.min.*', '*.map', '*-lock.json', 'yarn.lock', '.*rc'
             \ ]
 let g:gutentags_cache_dir = expand('~/.cache/vim/ctags/')       " centralize tag storage
 let g:tagbar_sort = 0                                           " sort by file order, not alphabetical
-let g:tagbar_type_typescript = {
-            \ 'ctagstype': 'typescript',
-            \ 'kinds': [
-            \ 'c:classes',
-            \ 'n:namespaces',
-            \ 'f:functions',
-            \ 'G:generator functions',
-            \ 'v:variables',
-            \ 'm:methods',
-            \ 'p:properties',
-            \ 'i:interfaces',
-            \ 'g:enums',
-            \ 't:types',
-            \ 'a:aliases',
-            \ ],
-            \ 'sro': '.',
-            \ 'kind2scope': {
-            \ 'c': 'class',
-            \ 'n': 'namespace',
-            \ 'i': 'interface',
-            \ 'g': 'enum',
-            \ },
-            \ }
-let g:tagbar_type_typescriptreact = g:tagbar_type_typescript
-nmap <F8> :TagbarToggle<CR>
+nnoremap <F8> :TagbarToggle<CR>
 
 """"""""""""""""""""""""""""""
 " => Status line
@@ -231,9 +205,9 @@ set noerrorbells    " No annoying sound on errors
 set novisualbell
 set t_vb=
 set tm=500
+set ttimeout ttimeoutlen=50  " fast key-code timeout (no Esc lag)
 " Optimize
-set ttyfast                 " Optimize for fast terminal connections
-set shortmess=atI           " Don’t show the intro message when starting Vim
+set shortmess+=I            " Don’t show the intro message when starting Vim
 set lazyredraw              " Don't redraw while executing macros
 
 " Properly disable sound on errors on MacVim
@@ -247,9 +221,17 @@ endif
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " => Colors, Fonts, Text, Indent
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" True colour (24-bit)
+if has('termguicolors')
+    if &term =~# '^screen\|^tmux'
+        let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+        let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+    endif
+    set termguicolors
+endif
+
+set background=dark             " dark background (before colorscheme)
 silent! colorscheme unokai      " use Monokai preset colortheme
-syntax enable                   " Enable syntax highlighting
-set background=dark             " dark background
 set ffs=unix,dos,mac            " unix standard file type
 set expandtab                   " spaces > tabs
 set smarttab                    " be smart when using tabs ;)
@@ -259,15 +241,6 @@ set lbr                         " set linbreak
 set wrap                        " wrap lines
 set shiftwidth=4                " 1 tab == 4 spaces
 set tabstop=4                   " 1 tab == 4 spaces
-
-" True colour (24-bit)
-if has('termguicolors')
-    if &term =~# '^screen\|^tmux'
-        let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
-        let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
-    endif
-    set termguicolors
-endif
 
 " GUI mode extra options
 if has('gui_running')
@@ -279,19 +252,19 @@ endif
 " => Search, tabs, windows and buffers
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " Search - map <space> to / (search) and  Ctrl-<space> to ? (backwards search)
-noremap <space> /                                               
-noremap <C-@> ?                                             
+noremap <space> /
+noremap <C-@> ?
 " Buffers
 noremap <leader>l :bnext<cr>
 noremap <leader>h :bprevious<cr>
 " close current buffer
 noremap <leader>bd :Bclose<cr>:if tabpagenr("$") > 1 <bar> tabclose <bar> endif<cr>gT
 " close all buffers
-noremap <leader>ba :bufdo bd<cr>
+noremap <leader>ba :%bd<cr>
 " opens a new tab with the current buffer's path
 noremap <leader>te :tabedit <C-r>=expand("%:p:h")<cr>/
 " switch CWD to the directory of the open buffer
-noremap <leader>cd :cd %:p:h<cr>:pwd<cr>                  
+noremap <leader>cd :cd %:p:h<cr>:pwd<cr>
 " Switching between buffers
 set switchbuf=useopen,usetab,newtab                         
 set stal=2
@@ -348,6 +321,12 @@ nnoremap <M-j> mz:m+<cr>`z
 nnoremap <M-k> mz:m-2<cr>`z
 vnoremap <M-j> :m'>+<cr>`<my`>mzgv`yo`z
 vnoremap <M-k> :m'<-2<cr>`>my`<mzgv`yo`z
+" Terminal Vim receives Alt-j/k as Esc+j/k; teach it those key codes
+" (relies on the short ttimeoutlen set above)
+if !has('gui_running')
+    execute "set <M-j>=\ej"
+    execute "set <M-k>=\ek"
+endif
 " Recursive on purpose: these reuse the <M-j>/<M-k> mappings above.
 if has("mac") || has("macunix")
     nmap <D-j> <M-j>
