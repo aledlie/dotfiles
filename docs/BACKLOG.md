@@ -2,6 +2,14 @@
 
 ## Open Items
 
+### High (P2)
+
+- **Work through the 2026-12-08 review findings** — 28 open items in
+  [`reviews/2026-12-08.md`](reviews/2026-12-08.md), led by secrets exported to
+  every child process from zshrc, empty-string exports when Doppler is missing,
+  and navigator bindings taking C-h/j/k/l from shells and Claude Code panes.
+  Items 16, 18 and 27 duplicate entries below.
+
 ### Medium (P3)
 
 - **Fresh-clone vim bootstrap** — commit 12965de moved plugin management to
