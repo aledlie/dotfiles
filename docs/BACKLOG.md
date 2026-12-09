@@ -4,10 +4,9 @@
 
 ### High (P2)
 
-- **Work through the 2026-12-08 review findings** — 4 open items in
-  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (24 of 28 fixed 2026-12-09):
-  Linux portability (osxkeychain, pbcopy, `/opt/homebrew` paths) and possibly
-  unused vim plugins.
+- **Work through the 2026-12-08 review findings** — 3 open items in
+  [`reviews/2026-12-08.md`](reviews/2026-12-08.md) (25 of 28 fixed 2026-12-09), all
+  Linux portability (osxkeychain, pbcopy, `/opt/homebrew` paths).
 
 ### Low (P4)
 
