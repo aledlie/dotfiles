@@ -1,4 +1,10 @@
 # Bash configuration
+
+# Interactive shells only. bash also reads this file for one-off ssh commands
+# (`ssh host cmd`), which shouldn't pay for common.sh's tool init or Doppler
+# secret loading. Scripts that need the environment can source common.sh directly.
+case $- in *i*) ;; *) return ;; esac
+
 # Locate the repo by resolving this file's own symlink. install.sh symlinks
 # ~/.bashrc -> $DOTFILES_DIR/shell/bash/bashrc; resolving that link lets the
 # repo work from any clone location. Falls back to ~/dotfiles only if this
