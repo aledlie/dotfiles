@@ -44,6 +44,9 @@ startup, and runtime secret access. Conventions that follow from it are below.
 
 - `DOTFILES_DIR` is self-resolving: zshenv derives it from the symlink target via
   `${${(%):-%x}:A}`; bashrc via `readlink`. Override with `DOTFILES_DIR=/path make install`.
+- Per-machine overrides go in `~/.config/dotfiles/local.sh` (outside the repo;
+  `DOTFILES_LOCAL` names another file). `common.sh` sources it in every shell,
+  before its defaults, so `CODE_DIR` and similar `${VAR:-default}` exports pick it up.
 - `symlinks.conf` is the single source of truth for `$HOME` symlinks — but not every
   repo file is symlinked: prompt files (`shell/*/prompt.*`, `git/git-prompt.sh`) are
   sourced directly from the repo via `$SHELL_DIR`/`$DOTFILES_DIR`, so they have no row.

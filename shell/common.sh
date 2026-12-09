@@ -30,6 +30,15 @@ if [ -z "$_dotfiles_full" ]; then
   fi
 fi
 
+# ---------- per-machine overrides ----------
+# Optional, outside the repo, sourced in every shell (scripts too) before the
+# defaults below, so it can set CODE_DIR and friends. Must parse in bash and zsh.
+# Plain exports only: no secrets (every child process inherits them).
+# DOTFILES_LOCAL names another file; the tests use it.
+_dotfiles_local="${DOTFILES_LOCAL:-${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/local.sh}"
+[[ -f "$_dotfiles_local" ]] && source "$_dotfiles_local"
+unset _dotfiles_local
+
 # ---------- PATH ----------
 # Laid down here, before everything below that resolves a tool through PATH: the
 # GNU-ls probe, dircolors and direnv all do. bash/bash_profile used to
@@ -85,8 +94,8 @@ _dotfiles_hoist_path() {
 
 export RUSTUP_HOME="$HOME/.rustup"
 export CARGO_HOME="$HOME/.cargo"
-# Root of local project checkouts. Override per machine by exporting CODE_DIR
-# before this file is sourced; aliases.sh and GOPATH both derive from it.
+# Root of local project checkouts. Override per machine in the local file above
+# (or the environment); aliases.sh and GOPATH both derive from it.
 export CODE_DIR="${CODE_DIR:-$HOME/Developer/code}"
 export GOPATH="$CODE_DIR/go"
 # mise's data dir, as mise itself resolves it. Not exported: mise reads
