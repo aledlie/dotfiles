@@ -5,6 +5,16 @@
 	helper = osxkeychain
 [core]
 	editor = vim -X
+	# delta: one unified view, removed lines on red and added on green, with the
+	# changed words highlighted. Falls back to less where delta isn't installed
+	# (this file is shared with Linux), so git never fails on a missing pager.
+	pager = "if command -v delta >/dev/null 2>&1; then delta; else less; fi"
+[interactive]
+	# `git add -p` needs the line-for-line output, so only colour it.
+	diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
+[delta]
+	navigate = true    # n / N jump between files in a long diff
+	line-numbers = true  # old | new line numbers in the left margin
 [color]
 	ui = auto
 [init]
