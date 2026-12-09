@@ -13,7 +13,6 @@
 }
 export SHELL_DIR="$DOTFILES_DIR/shell"
 
-# Platform detection lives in install.sh (detect_arch/detect_ostype); at runtime
 # common.sh sets $PLATFORM, the only platform variable the shell config consumes.
 
 # Builtin $EPOCHSECONDS: the cache-age checks in doppler-secrets.sh and otel.sh

@@ -83,9 +83,8 @@ symlink.
 
 The script generates no files. Each shell bootstraps from its symlinked repo
 file — `shell/zsh/zshenv` (zsh) and `shell/bash/bashrc` (bash) — which set
-DOTFILES_DIR/SHELL_DIR and source common.sh (which sets $PLATFORM). Machine
-arch/OS detection (detect_arch/detect_ostype) lives in install.sh and runs at
-install time only. Values using $HOME/$USER are computed on each shell start,
+DOTFILES_DIR/SHELL_DIR and source common.sh (which sets $PLATFORM). install.sh's
+detect_* helpers only print shell/arch/OS in its startup log. Values using $HOME/$USER are computed on each shell start,
 not baked in.
 ```
 

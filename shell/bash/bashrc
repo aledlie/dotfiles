@@ -28,7 +28,6 @@ esac
 unset __dotfiles_src __dotfiles_tgt
 export SHELL_DIR="$DOTFILES_DIR/shell"
 
-# Platform detection lives in install.sh (detect_arch/detect_ostype); at runtime
 # common.sh sets $PLATFORM, the only platform variable the shell config consumes.
 
 # Bash-specific settings
