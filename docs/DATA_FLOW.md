@@ -151,7 +151,7 @@ Terminal starts → exec bash -l
   │  ├─ source shell/common.sh   (same as Zsh common.sh setup above; must
   │  │                            precede prompt.bash, which reads DOTFILES_CACHE_DIR)
   │  ├─ Source $DOTFILES_DIR/shell/bash/prompt.bash (custom prompt; from repo)
-  │  └─ Load ~/.fzf.bash (fuzzy finder)
+  │  └─ eval "$(fzf --bash)" (fuzzy finder)
   │
   └─ Shell ready
 ```
