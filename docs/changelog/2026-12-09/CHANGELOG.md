@@ -65,4 +65,7 @@ BACKLOG tracks a test on Linux.
 ## Also added
 
 - 9ddf7dd: per-machine overrides in `~/.config/dotfiles/local.sh`, with tests.
+- Lazy-loaded nerdtree (BACKLOG P4): about 3 ms of a 20 ms vim startup, now
+  loaded on its commands or when vim opens a directory. tagbar, fzf.vim and ALE
+  measured under 0.4 ms each and stay eager; ALE must, to lint files as they open.
 - 43b17e3, 9ad34d8, 5535823: tmux pane resizing, vim split equalizing and diff wrap, prettier as an ALE fixer.
