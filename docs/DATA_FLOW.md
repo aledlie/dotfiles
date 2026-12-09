@@ -120,7 +120,8 @@ Terminal starts → exec zsh
   │     ├─ [full] Source git-prompt.sh with git settings
   │     ├─ Detect $PLATFORM (macos/linux, from $OSTYPE)
   │     ├─ Export Sentry org settings (defaults; local.sh may override)
-  │     ├─ Export shell quality-of-life (LANG, EDITOR, VISUAL, HISTSIZE, SAVEHIST)
+  │     ├─ Export shell quality-of-life (LANG, EDITOR, VISUAL; history sizes
+  │     │    come only from local.sh)
   │     ├─ _dotfiles_hoist_path: prepend ~/.local/bin, pub-cache,
   │     │    Homebrew (`brew shellenv` from /opt/homebrew, /usr/local or
   │     │    Linuxbrew, first found; shared by bash and zsh), mise shims

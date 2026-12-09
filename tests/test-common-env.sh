@@ -47,18 +47,17 @@ _check "PLATFORM is macos or linux" '[ "$PLATFORM" = "macos" ] || [ "$PLATFORM" 
 
 # Common exports
 _check "EDITOR is set" '[ -n "$EDITOR" ]'
-_check "HISTSIZE is set" '[ -n "$HISTSIZE" ]'
-_check "HISTFILESIZE is set" '[ -n "$HISTFILESIZE" ]'
-# History: local.sh values win; otherwise our defaults, not zsh's presets
-# (HISTSIZE=30 SAVEHIST=0). Fresh shells, so the real local.sh can't interfere.
+
+# History sizes come only from local.sh (fresh shells, real local.sh ignored).
 _hist_probe() { DOTFILES_LOCAL="$1" "$_SH" -c '. "$DOTFILES_DIR/shell/common.sh"; echo "$HISTSIZE $HISTFILESIZE $SAVEHIST"' 2>/dev/null; }
 _loc=$(mktemp)
-_hist_default=$(_hist_probe "$_loc")
 printf 'HISTSIZE=123\nHISTFILESIZE=456\nSAVEHIST=789\n' > "$_loc"
 _hist=$(_hist_probe "$_loc")
 rm -f "$_loc"
-_check "history defaults without local.sh values" '[ "$_hist_default" = "50000 100000 50000" ]'
-_check "local.sh history values win" '[ "$_hist" = "123 456 789" ]'
+_check "local.sh history values used" '[ "$_hist" = "123 456 789" ]'
+_hist_env=$(env -u HISTSIZE -u HISTFILESIZE -u SAVEHIST DOTFILES_LOCAL=/nonexistent \
+  "$_SH" -c '. "$DOTFILES_DIR/shell/common.sh"; env' 2>/dev/null | grep -E '^(HISTSIZE|HISTFILESIZE|SAVEHIST)=')
+_check "common.sh exports no history sizes" '[ -z "$_hist_env" ]'
 
 # PATH entries
 # _path_prepend skips directories that don't exist, so only assert the entries

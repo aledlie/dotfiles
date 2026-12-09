@@ -1,4 +1,4 @@
-# Convenience aliases (ls colors set in common.sh via dircolors)
+# Convenience aliases (LS_COLORS set in common.sh via dircolors)
 
 # ---------- eza / ls fallbacks ----------
 if command -v eza >/dev/null 2>&1; then
@@ -8,6 +8,11 @@ if command -v eza >/dev/null 2>&1; then
   alias la='eza --icons --group-directories-first -lha'
   alias lt='eza --icons --group-directories-first --tree'
 else
+  if command ls --color=auto -d . >/dev/null 2>&1; then
+    alias _plain_ls='ls --color=auto'
+  else
+    alias _plain_ls='ls -G'
+  fi
   alias ls='_plain_ls'
   alias l='_plain_ls -lh'
   alias ll='_plain_ls -lh'
