@@ -30,6 +30,7 @@ shell/{zsh/prompt.zsh,bash/prompt.bash}  # Prompts — sourced from repo, NOT sy
 git/{gitconfig,git-prompt.sh}   # gitconfig symlinks; git-prompt.sh sourced by common.sh
 vim/{vimrc,vim/}     # → ~/.vimrc, ~/.vim; vim/plugin/ is gitignored (vim-plug)
 tmux/tmux.conf       # → ~/.tmux.conf
+diffai/settings.toml # → ~/.config/diffai/settings.toml (nested target: install/backup/clean mkdir parents)
 tests/test-*.sh      # Suite run by make test-suite
 docs/                # DATA_FLOW.md, BACKLOG.md, versioned changelog/<date>/
 ```

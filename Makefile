@@ -43,9 +43,9 @@ backup:
 		case "$$(readlink "$$target" 2>/dev/null)" in \
 			"$(DOTFILES_DIR)"/*) echo "Skipping $$file (symlink into repo)"; continue ;; \
 		esac; \
-		mkdir -p "$$dest"; \
+		mkdir -p "$$dest/$$(dirname "$$file")"; \
 		echo "Backing up $$file"; \
-		cp -RP "$$target" "$$dest/"; \
+		cp -RP "$$target" "$$dest/$$file"; \
 	done; \
 	if [ -d "$$dest" ]; then echo "Backup created at $$dest"; else echo "Nothing to back up"; fi
 
@@ -78,6 +78,7 @@ clean:
 			echo "Skipping $$file (already present)"; continue; \
 		fi; \
 		echo "Restoring $$file"; \
+		mkdir -p "$$HOME/$$(dirname "$$file")"; \
 		cp -RP "$$src" "$$HOME/$$file"; \
 	done
 

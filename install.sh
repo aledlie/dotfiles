@@ -85,9 +85,11 @@ backup_file() {
             ;;
     esac
 
-    mkdir -p "$BACKUP_DIR"
+    # Keep the target's relative path (e.g. .config/diffai/settings.toml) so the
+    # Makefile's `clean` finds it at $BACKUP_DIR/$file when restoring.
+    mkdir -p "$BACKUP_DIR/$(dirname "$file")"
     print_status "Backing up existing $file"
-    mv -f "$target" "$BACKUP_DIR/"
+    mv -f "$target" "$BACKUP_DIR/$file"
 }
 
 # Create symlink
@@ -102,6 +104,7 @@ create_symlink() {
             return
         fi
         backup_file "$target"
+        mkdir -p "$(dirname "$HOME/$target")"   # nested targets, e.g. .config/diffai/
         ln -sf "$DOTFILES_DIR/$source" "$HOME/$target" || {
             print_error "Failed to create symlink for $source"
             exit 1

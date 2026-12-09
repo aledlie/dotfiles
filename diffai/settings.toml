@@ -1,0 +1,9 @@
+# diffai — terminal diff viewer with inline comments for Claude Code.
+# https://joshfinnie.com/projects/diffai
+# → ~/.config/diffai/settings.toml (see symlinks.conf)
+
+[view]
+default_mode = "split"   # side-by-side; `s` toggles unified
+
+[keys]
+vim = true               # j/k/h/l, g/G, Ctrl-d/u, `i` to comment
