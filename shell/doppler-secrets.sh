@@ -280,30 +280,24 @@ doppler_get() {
   local key="$1"
   local default="${2-}"
 
-  if [[ -z "$key" ]]; then
-    # Empty key: return default if provided, otherwise error.
-    if [[ $# -ge 2 ]]; then
-      printf '%s\n' "$default"
+  if [[ -n "$key" ]]; then
+    key=$(_doppler_resolve_key "$key")
+    if _doppler_no_cache; then
+      local value
+      if value=$(_doppler_fetch_one "$key"); then
+        printf '%s\n' "$value"
+        return 0
+      fi
+    elif [[ -n "${DOPPLER_CACHE[$key]+set}" ]]; then
+      printf '%s\n' "${DOPPLER_CACHE[$key]}"
       return 0
     fi
+  elif [[ $# -lt 2 ]]; then
     printf 'doppler_get: key required\n' >&2
     return 1
   fi
 
-  key=$(_doppler_resolve_key "$key")
-
-  if _doppler_no_cache; then
-    local value
-    if value=$(_doppler_fetch_one "$key"); then
-      printf '%s\n' "$value"
-      return 0
-    fi
-  elif [[ -n "${DOPPLER_CACHE[$key]+set}" ]]; then
-    printf '%s\n' "${DOPPLER_CACHE[$key]}"
-    return 0
-  fi
-
-  # Key missing — return default if provided, otherwise signal failure
+  # Key empty or missing — return default if provided, otherwise signal failure
   if [[ $# -ge 2 ]]; then
     printf '%s\n' "$default"
     return 0
