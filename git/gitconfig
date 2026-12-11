@@ -18,10 +18,8 @@
 	# `git add -p` needs the line-for-line output, so only colour it.
 	diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
 [delta]
-	navigate = true    # n / N jump between files in a long diff
-	line-numbers = true  # old | new line numbers in the left margin
-[color]
-	ui = auto
+	navigate = true # n / N jump between files in a long diff
+	line-numbers = true # old | new line numbers in the left margin
 [init]
 	defaultBranch = main
 [push]
@@ -49,10 +47,10 @@
 # these hosts only. gh is looked up on PATH, then in the Homebrew prefixes (git
 # apps on macOS may run without Homebrew on PATH); with no gh, the helper does nothing.
 [credential "https://github.com"]
-	helper = 
+	helper =
 	helper = "!f() { for g in \"$(command -v gh)\" \"${HOMEBREW_PREFIX:-/opt/homebrew}/bin/gh\" /opt/homebrew/bin/gh /usr/local/bin/gh /home/linuxbrew/.linuxbrew/bin/gh; do [ -x \"$g\" ] && exec \"$g\" auth git-credential \"$@\"; done; }; f"
 [credential "https://gist.github.com"]
-	helper = 
+	helper =
 	helper = "!f() { for g in \"$(command -v gh)\" \"${HOMEBREW_PREFIX:-/opt/homebrew}/bin/gh\" /opt/homebrew/bin/gh /usr/local/bin/gh /home/linuxbrew/.linuxbrew/bin/gh; do [ -x \"$g\" ] && exec \"$g\" auth git-credential \"$@\"; done; }; f"
 # Per-machine settings, outside the repo; git skips it when it doesn't exist.
 # Last, so it wins over everything above.
