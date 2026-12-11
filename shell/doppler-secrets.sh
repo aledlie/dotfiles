@@ -305,7 +305,8 @@ doppler_get() {
 
 # Accepts the Doppler key name or its env-var alias, like doppler_get.
 doppler_cache_has() {
-  if doppler_get "$1" >/dev/null 2>&1; then
+  # stdout only: keep doppler_get's first-load diagnostics (auth, jq, parse) visible
+  if doppler_get "$1" >/dev/null; then
     echo "found: $1"
   else
     echo "missing: $1"
