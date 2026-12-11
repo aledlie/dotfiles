@@ -35,3 +35,6 @@ local/
 
 # Claude Code per-machine permission grants (session artifacts, not dotfiles)
 **/.claude/settings.local.json
+
+# Serena MCP per-project state
+.serena/
