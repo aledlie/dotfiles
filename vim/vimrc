@@ -101,7 +101,6 @@ nmap <silent> ]a <Plug>(ale_next_wrap)
 
 " --- Snipmate, Gutentags & Tagbar Config ---
 let g:snipMate = {'snippet_version': 1}
-let g:gutentags_ctags_executable = 'ctags'
 let g:gutentags_ctags_exclude = [
             \ '*.git', 'node_modules', 'build', 'dist', '.next', '*.svg', '*.hg', 'bin', 'bundle', 'vendor',
             \ 'coverage', '*.min.*', '*.map', '*-lock.json', 'yarn.lock', '.*rc'
@@ -130,8 +129,8 @@ set wildignore=*.o,*~,*.pyc,*/.git/*,*/.hg/*,*/.svn/*,*/.DS_Store
 set mouse=a                         " Enable mouse in all modes
 set clipboard=unnamed               " Use OS clipboard by default
 set backspace=indent,eol,start      " Allow backspace in insert mode
-" No write-backup or swap files, since most stuff is in SVN, git etc. anyway...
-set nowb noswapfile
+" No write-backup or swap files; work lives in git
+set nowritebackup noswapfile
 
 " Auto-read when files are changed from the outside, e.g. Claude
 set autoread
@@ -145,8 +144,8 @@ autocmd vimrc BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") && &f
 " => User interface
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 set cursorline              " Highlight current line
-set hid                     " A buffer becomes hidden when it is abandoned
-set mat=2                   " How many tenths of a second to blink when matching brackets
+set hidden                  " A buffer becomes hidden when it is abandoned
+set matchtime=2             " How many tenths of a second to blink when matching brackets
 set nostartofline           " Don’t reset cursor to start of line when moving around.
 set number                  " line numbers
 set showcmd                 " Show the (partial) command as it’s being typed
@@ -156,31 +155,20 @@ set title                   " Show filename in titlebar
 set whichwrap+=<,>,h,l      " Let h/l and arrow keys wrap to the previous/next line
 
 " Status line and tab line: always shown
-set laststatus=2 stal=2
-set statusline=\ %{HasPaste()}%F%m%r%h\ %w\ \ CWD:\ %{getcwd()}\ \ \ Line:\ %l\ \ Column:\ %c
-" Statusline marker for paste mode
-function! HasPaste() abort
-    return &paste ? 'PASTE MODE  ' : ''
-endfunction
+set laststatus=2 showtabline=2
+set statusline=\ %{&paste?'PASTE\ MODE\ \ ':''}%F%m%r%h\ %w\ \ CWD:\ %{getcwd()}\ \ \ Line:\ %l\ \ Column:\ %c
 
 " Re-equalize splits when the pane is resized
 autocmd vimrc VimResized * wincmd =
 
-" Wrap long lines in diff windows
-function! s:DiffWrap() abort
-    for l:w in range(1, winnr('$'))
-        if getwinvar(l:w, '&diff')
-            call setwinvar(l:w, '&wrap', 1)
-        endif
-    endfor
-endfunction
-autocmd vimrc DiffUpdated * call s:DiffWrap()
+" Wrap long lines in diff windows (diff mode otherwise forces 'nowrap')
+set diffopt+=followwrap
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " => Sanity
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 set belloff=all             " No bell or screen flash, terminal or GUI
-set tm=500                  " Wait 500ms for the rest of a mapping (e.g. <leader> keys)
+set timeoutlen=500          " Wait 500ms for the rest of a mapping (e.g. <leader> keys)
 set ttimeout ttimeoutlen=50 " fast key-code timeout (no Esc lag)
 " Optimize
 set shortmess+=I            " Don’t show the intro message when starting Vim
@@ -198,13 +186,12 @@ if has('termguicolors')
     set termguicolors
 endif
 
-set background=dark             " dark background (before colorscheme)
 silent! colorscheme unokai      " use Monokai preset colortheme
-set ffs=unix,dos,mac            " unix standard file type
+set fileformats=unix,dos,mac    " try unix line endings first
 set expandtab                   " spaces > tabs
-set smarttab                    " be smart when using tabs ;)
-set ai                          " auto indent (filetype indent handles the rest)
-set lbr                         " break wrapped lines at word boundaries
+set smarttab                    " <BS> at line start deletes a shiftwidth
+set autoindent                  " auto indent (filetype indent handles the rest)
+set linebreak                   " break wrapped lines at word boundaries
 set shiftwidth=4 tabstop=4      " 1 tab == 4 spaces
 
 " GUI mode extra options
@@ -238,9 +225,7 @@ nnoremap <leader>tm :tabmove<Space>
 nnoremap <leader>t<leader> :tabnext<Space>
 
 " Let 'tl' toggle between this and the last accessed tab
-let g:lasttab = 1
-nnoremap <Leader>tl :exe "tabn ".g:lasttab<CR>
-autocmd vimrc TabLeave * let g:lasttab = tabpagenr()
+nnoremap <leader>tl g<Tab>
 
 " Don't close window when deleting a buffer
 command! Bclose call <SID>BufcloseCloseIt()
@@ -270,10 +255,11 @@ endfunction
 noremap 0 ^
 
 " Move a line of text using ALT+[jk], or Command+[jk] in MacVim
-nnoremap <M-j> mz:m+<cr>`z
-nnoremap <M-k> mz:m-2<cr>`z
-vnoremap <M-j> :m'>+<cr>`<my`>mzgv`yo`z
-vnoremap <M-k> :m'<-2<cr>`>my`<mzgv`yo`z
+" (vim-unimpaired's [e/]e: takes a count, repeats with .; gv keeps the selection)
+nmap <M-j> ]e
+nmap <M-k> [e
+xmap <M-j> ]egv
+xmap <M-k> [egv
 " Terminal Vim receives Alt-j/k as Esc+j/k; teach it those key codes
 " (relies on the short ttimeoutlen set above)
 if !has('gui_running')
@@ -284,8 +270,8 @@ endif
 if has("gui_macvim")
     nmap <D-j> <M-j>
     nmap <D-k> <M-k>
-    vmap <D-j> <M-j>
-    vmap <D-k> <M-k>
+    xmap <D-j> <M-j>
+    xmap <D-k> <M-k>
 endif
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
