@@ -100,10 +100,9 @@ _doppler_refresh_projects() {
   [ -z "${_DOPPLER_CACHE_CHECKED:-}" ] || return 0
   _DOPPLER_CACHE_CHECKED=1
   command -v doppler >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
-  _doppler_cache="$_DOPPLER_PROJECTS_FILE"
   # First line records the refresh epoch, so the TTL check needs no stat.
   _cache_time=0
-  [ -r "$_doppler_cache" ] && IFS= read -r _cache_time < "$_doppler_cache"
+  [ -r "$_DOPPLER_PROJECTS_FILE" ] && IFS= read -r _cache_time < "$_DOPPLER_PROJECTS_FILE"
   case "$_cache_time" in '#refreshed='*) _cache_time=${_cache_time#*=} ;; *) _cache_time=0 ;; esac
   if _dotfiles_expired "$_cache_time" "$_DOPPLER_CACHE_TTL_SECONDS"; then
     # Background refresh; suppress job-control notifications.
@@ -118,16 +117,16 @@ _doppler_refresh_projects() {
         # Write-then-rename: a plain `>` truncates in place, so a shell
         # starting mid-write could read a partial project list and keep it
         # for the rest of its session. rename(2) is atomic within a dir.
-        _tmp_cache="$_doppler_cache.$$"
+        _tmp_cache="$_DOPPLER_PROJECTS_FILE.$$"
         if printf '#refreshed=%s\n%s\n' "${EPOCHSECONDS:-$(date +%s)}" "$_new_cache" > "$_tmp_cache" 2>/dev/null; then
-          mv -f "$_tmp_cache" "$_doppler_cache" 2>/dev/null
+          mv -f "$_tmp_cache" "$_DOPPLER_PROJECTS_FILE" 2>/dev/null
         fi
         rm -f "$_tmp_cache" 2>/dev/null
       fi
     ) &
     disown 2>/dev/null || true
   fi
-  unset _doppler_cache _cache_time
+  unset _cache_time
 }
 
 # Set defaults (these reference dynamically populated DOPPLER_PROJECT_* variables)

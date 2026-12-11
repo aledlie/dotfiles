@@ -58,7 +58,7 @@ _check "alias .... defined" "$ALIAS_CHECK ...."
 # --- Dynamic Doppler project exports ---
 # Live-account checks need a populated projects cache; the background refresh
 # may not have completed yet on a fresh machine, so gate on the cache file.
-if [ -s "$DOTFILES_CACHE_DIR/doppler-projects.txt" ]; then
+if [ -s "$_DOPPLER_PROJECTS_FILE" ]; then
 _check "DOPPLER_PROJECT_INTEGRITY_STUDIO set" '[ "$DOPPLER_PROJECT_INTEGRITY_STUDIO" = "integrity-studio" ]'
 _check "DOPPLER_PROJECT_ANALYTICSBOT set" '[ "$DOPPLER_PROJECT_ANALYTICSBOT" = "analyticsbot" ]'
 fi

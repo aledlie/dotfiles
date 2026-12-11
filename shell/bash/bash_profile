@@ -1,6 +1,4 @@
 # Bash profile
 
-# PATH/Homebrew setup lives in common.sh (_dotfiles_hoist_path), shared with zsh.
-
 # Load bashrc if it exists
 [[ -f ~/.bashrc ]] && source ~/.bashrc
