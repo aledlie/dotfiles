@@ -83,6 +83,7 @@ _check "SENTRY_ORG_SLUG set" '[ "$SENTRY_ORG_SLUG" = "integrity-jq" ]'
 # --- macOS-specific aliases (only on macOS) ---
 if [ "$PLATFORM" = "macos" ]; then
   _check "alias localip defined" "$ALIAS_CHECK localip"
+  _check "alias ip defined" "$ALIAS_CHECK ip"
   _check "alias flush defined" "$ALIAS_CHECK flush"
   _check "alias update defined" "$ALIAS_CHECK update"
 fi
