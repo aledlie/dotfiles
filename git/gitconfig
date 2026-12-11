@@ -45,14 +45,15 @@
 	unstage = reset HEAD --
 [credential "https://git.heroku.com"]
 	helper = !heroku git:credentials
-# GitHub credentials from the gh CLI (as written by `gh auth setup-git`). The
-# empty helper clears the global one for these hosts only.
+# GitHub credentials from the gh CLI. The empty helper clears the global one for
+# these hosts only. gh is looked up on PATH, then in the Homebrew prefixes (git
+# apps on macOS may run without Homebrew on PATH); with no gh, the helper does nothing.
 [credential "https://github.com"]
 	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = "!f() { for g in \"$(command -v gh)\" \"${HOMEBREW_PREFIX:-/opt/homebrew}/bin/gh\" /opt/homebrew/bin/gh /usr/local/bin/gh /home/linuxbrew/.linuxbrew/bin/gh; do [ -x \"$g\" ] && exec \"$g\" auth git-credential \"$@\"; done; }; f"
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/opt/homebrew/bin/gh auth git-credential
+	helper = "!f() { for g in \"$(command -v gh)\" \"${HOMEBREW_PREFIX:-/opt/homebrew}/bin/gh\" /opt/homebrew/bin/gh /usr/local/bin/gh /home/linuxbrew/.linuxbrew/bin/gh; do [ -x \"$g\" ] && exec \"$g\" auth git-credential \"$@\"; done; }; f"
 # Per-machine settings, outside the repo; git skips it when it doesn't exist.
 # Last, so it wins over everything above.
 [include]
