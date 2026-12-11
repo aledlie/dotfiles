@@ -45,6 +45,14 @@
 	unstage = reset HEAD --
 [credential "https://git.heroku.com"]
 	helper = !heroku git:credentials
+# GitHub credentials from the gh CLI (as written by `gh auth setup-git`). The
+# empty helper clears the global one for these hosts only.
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
 # Per-machine settings, outside the repo; git skips it when it doesn't exist.
 # Last, so it wins over everything above.
 [include]

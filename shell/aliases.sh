@@ -93,7 +93,7 @@ alias cdcode='cd "$CODE_DIR"'
 alias h="history"
 
 # Common project paths
-# TODO: fix
+# (named cdjobs, not jobs — `jobs` would shadow the job-control builtin)
 alias cdjobs='cd "$CODE_DIR/jobs"'
 alias integrity-ai='cd "$CODE_DIR/is-public-sites/IntegrityLandingPage"'
 alias obtool='cd "$CODE_DIR/observability-toolkit"'

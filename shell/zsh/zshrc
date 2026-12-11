@@ -42,6 +42,10 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 # Load zsh prompt customization
 [[ -f "$SHELL_DIR/zsh/prompt.zsh" ]] && source "$SHELL_DIR/zsh/prompt.zsh"
 
+# Secrets are NOT exported here: an export in zshrc reaches every process this
+# shell starts. Give a tool its secret for one run with `with_secrets`
+# (shell/zsh/doppler-secrets.zsh), e.g. `with_secrets HF_TOKEN -- python x.py`.
+# Claude-only env goes through the claude() wrapper in shell/claude.sh.
 
 # Keep $path unique
 typeset -U path
