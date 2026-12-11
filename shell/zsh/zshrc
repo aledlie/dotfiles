@@ -73,11 +73,3 @@ if [[ -r $HOME/.local/share/zsh/site-functions/_sentry ]]; then
   autoload -Uz _sentry
   compdef _sentry sentry
 fi
-
-# useful plugins
-plugins=(
-git
-zsh-completions
-zsh-autosuggestions
-zsh-syntax-highlighting
-)

@@ -117,8 +117,6 @@ alias timer='echo "Timer started. Stop with Ctrl-D." && date && time cat && date
 alias reload='exec "$SHELL" -l'
 # URL-encode strings (python)
 alias urlencode='python3 -c "import sys, urllib.parse; print(urllib.parse.quote_plus(sys.argv[1]))"'
-# get machine's ip address
-alias ip="ipconfig getifaddr en0"
 
 GET()     { lwp-request -m GET     "$@"; }
 HEAD()    { lwp-request -m HEAD    "$@"; }
@@ -157,6 +155,7 @@ if [ "$PLATFORM" = macos ]; then   # set by common.sh
 
     # Network
     alias localip="ipconfig getifaddr en0"
+    alias ip=localip   # macOS only: on Linux `ip` is iproute2
     alias flush="dscacheutil -flushcache && killall -HUP mDNSResponder"
 
     # Network monitoring
