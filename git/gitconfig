@@ -40,7 +40,7 @@
 	ca = commit -a
 	ps = push
 	pl = pull
-	lg = log --oneline --graph --decorate --all
+	lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
 	last = log -1 HEAD
 	unstage = reset HEAD --
 [credential "https://git.heroku.com"]
