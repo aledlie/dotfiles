@@ -2,22 +2,6 @@
 # Uses zsh-specific parameter expansions (${(@k)...}, ${(@kv)...}) and
 # associative arrays (typeset -gA) that bash cannot parse.
 
-# Rebuild the _DOPPLER_ALL_SECRETS list from current DOPPLER_CACHE keys.
-# Filters out Doppler metadata keys (DOPPLER_PROJECT, DOPPLER_CONFIG, DOPPLER_ENVIRONMENT).
-_rebuild_doppler_all_secrets() {
-  typeset -ga _DOPPLER_ALL_SECRETS
-  _DOPPLER_ALL_SECRETS=()
-  local _k
-  for _k in "${(@k)DOPPLER_CACHE}"; do
-    [[ "$_k" == DOPPLER_* ]] && continue
-    _DOPPLER_ALL_SECRETS+=("$_k")
-  done
-}
-
-# Startup secret fetch lives in shell/doppler-secrets.sh (shared with bash);
-# it runs after this file is sourced, so the real _rebuild_doppler_all_secrets
-# above is in place before the cache is populated.
-
 # Env var alias -> doppler key name, and the reverse. Both are derived from
 # _DOPPLER_SECRET_ALIASES in shell/doppler-secrets.sh so bash's doppler_get and
 # the zsh helpers below can never disagree about a name.
@@ -32,8 +16,6 @@ while IFS= read -r _pair; do
   _DOPPLER_REVERSE_NAMES[${_pair#*=}]="${_pair%%=*}"
 done <<< "$_DOPPLER_SECRET_ALIASES"
 unset _pair
-
-_rebuild_doppler_all_secrets
 
 # Standard configs for multi-config operations
 typeset -ga _DOPPLER_CONFIGS
@@ -126,13 +108,15 @@ with_secrets() {
 
 # Export all cached secrets (backward-compat escape hatch)
 # Exports each Doppler key under its env alias if one exists, otherwise under its
-# own name, via doppler_export (which maps the alias back to the key). Missing or
-# empty values are reported and skipped; always returns 0.
+# own name, via doppler_export (which maps the alias back to the key). Skips
+# Doppler metadata keys (DOPPLER_PROJECT, DOPPLER_CONFIG, DOPPLER_ENVIRONMENT).
+# Missing or empty values are reported and skipped; always returns 0.
 doppler_export_all() {
   _doppler_ensure_cache
   local doppler_key env_name
   local -a names=()
-  for doppler_key in "${_DOPPLER_ALL_SECRETS[@]}"; do
+  for doppler_key in "${(@k)DOPPLER_CACHE}"; do
+    [[ "$doppler_key" == DOPPLER_* ]] && continue
     env_name="${_DOPPLER_REVERSE_NAMES[$doppler_key]:-$doppler_key}"
     if _is_valid_identifier "$env_name"; then
       names+=("$env_name")

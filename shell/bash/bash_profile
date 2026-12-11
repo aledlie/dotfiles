@@ -1,9 +1,6 @@
 # Bash profile
 
-# Homebrew is no longer hoisted here. common.sh does it, from _dotfiles_hoist_path
-# at the top of the file — ahead of the same tool detection (direnv,
-# doppler, dircolors) this block used to run before, and shared with zsh instead
-# of being implemented once per shell.
+# PATH/Homebrew setup lives in common.sh (_dotfiles_hoist_path), shared with zsh.
 
 # Load bashrc if it exists
 [[ -f ~/.bashrc ]] && source ~/.bashrc

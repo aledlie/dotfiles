@@ -27,17 +27,16 @@ if [[ -n "${SSH_TTY}" ]]; then
     host_color="%{$fg_bold[red]%}"
 fi
 
-# Git prompt function
-git_prompt_info() {
-    if command -v __git_ps1 >/dev/null 2>&1; then
-        __git_ps1 " (%s)"
-    elif git rev-parse --git-dir >/dev/null 2>&1; then
-        local branch=$(git branch --show-current 2>/dev/null)
-        if [[ -n "$branch" ]]; then
-            echo " ($branch)"
-        fi
-    fi
-}
+# Git prompt function, chosen once here rather than on every prompt.
+# Fallback: git_current_branch (functions.sh) prints nothing outside a repo.
+if (( $+functions[__git_ps1] )); then
+    git_prompt_info() { __git_ps1 " (%s)"; }
+else
+    git_prompt_info() {
+        local branch=$(git_current_branch)
+        [[ -n "$branch" ]] && echo " ($branch)"
+    }
+fi
 
 # Build the prompt
 PROMPT='${user_color}%n${prompt_reset_color}@${host_color}%m${prompt_reset_color}:${dir_color}%~${prompt_reset_color}${git_color}$(git_prompt_info)${prompt_reset_color}$ '

@@ -63,23 +63,22 @@ _doppler_resolve_key() {
   printf '%s\n' "$1"
 }
 
+# DOPPLER_PROJECT_* list, refreshed hourly by _doppler_refresh_projects. common.sh
+# sets and creates DOTFILES_CACHE_DIR before sourcing this file.
+_DOPPLER_PROJECTS_FILE="$DOTFILES_CACHE_DIR/doppler-projects.txt"
+
 # Dynamically populate DOPPLER_PROJECT_* variables from doppler projects (with background refresh)
 # This runs in both zsh and bash
 if command -v doppler >/dev/null 2>&1; then
   if ! command -v jq >/dev/null 2>&1; then
     printf 'doppler-secrets.sh: warning: doppler found but jq missing; project variables unavailable\n' >&2
   else
-    # common.sh sets and creates DOTFILES_CACHE_DIR before sourcing this file.
-    _doppler_cache="$DOTFILES_CACHE_DIR/doppler-projects.txt"
-
-    if [ -f "$_doppler_cache" ]; then
+    if [ -f "$_DOPPLER_PROJECTS_FILE" ]; then
       while IFS= read -r _assignment; do
-        case "$_assignment" in
-          '#refreshed='*) continue ;;
-        esac
-        # Only accept well-formed DOPPLER_PROJECT_* rows — the cache file is
-        # ordinary user-writable state; never export arbitrary NAME=VALUE
-        # lines (a corrupt/tampered line could set PATH etc. in every shell).
+        # Only accept well-formed DOPPLER_PROJECT_* rows (this also skips the
+        # #refreshed= header) — the cache file is ordinary user-writable state;
+        # never export arbitrary NAME=VALUE lines (a corrupt/tampered line
+        # could set PATH etc. in every shell).
         case "$_assignment" in
           DOPPLER_PROJECT_*=*) ;;
           *) continue ;;
@@ -87,10 +86,10 @@ if command -v doppler >/dev/null 2>&1; then
         _is_valid_identifier "${_assignment%%=*}" || continue
         # shellcheck disable=SC2163 # exports the validated NAME=VALUE row
         export "$_assignment"
-      done < "$_doppler_cache"
+      done < "$_DOPPLER_PROJECTS_FILE"
     fi
 
-    unset _assignment _doppler_cache
+    unset _assignment
   fi
 fi
 
@@ -101,7 +100,7 @@ _doppler_refresh_projects() {
   [ -z "${_DOPPLER_CACHE_CHECKED:-}" ] || return 0
   _DOPPLER_CACHE_CHECKED=1
   command -v doppler >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
-  _doppler_cache="$DOTFILES_CACHE_DIR/doppler-projects.txt"
+  _doppler_cache="$_DOPPLER_PROJECTS_FILE"
   # First line records the refresh epoch, so the TTL check needs no stat.
   _cache_time=0
   [ -r "$_doppler_cache" ] && IFS= read -r _cache_time < "$_doppler_cache"
@@ -135,10 +134,16 @@ _doppler_refresh_projects() {
 DEFAULT_PROJECT="${DOPPLER_PROJECT_INTEGRITY_STUDIO:-integrity-studio}"
 DEFAULT_CONFIG="$CONFIG_DEV"
 
+# True in a shell without associative arrays (macOS /bin/bash 3.2): DOPPLER_CACHE
+# can't exist there, so readers fall back to _doppler_fetch_one. Never index
+# DOPPLER_CACHE when this is true — bash 3.2 would treat it as an indexed array
+# and evaluate the key as arithmetic.
+_doppler_no_cache() {
+  [ -n "${BASH_VERSION:-}" ] && [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]
+}
+
 # Load Doppler secrets into cache (both bash/zsh compatible)
 load_doppler_cache() {
-  # Defaults must match what the startup fetch at the bottom of this file passes,
-  # otherwise a bare `load_doppler_cache` silently targets a different project.
   local project="${1:-$DEFAULT_PROJECT}"
   local config="${2:-$DEFAULT_CONFIG}"
 
@@ -151,7 +156,7 @@ load_doppler_cache() {
     typeset -g DOPPLER_CACHE_PROJECT DOPPLER_CACHE_CONFIG
   elif [ -n "${BASH_VERSION:-}" ]; then
     # Bash 4+ required for associative arrays and `declare -g`.
-    if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then
+    if _doppler_no_cache; then
       printf 'load_doppler_cache: bash %s too old (need 4+); use zsh or install modern bash via Homebrew\n' \
         "$BASH_VERSION" >&2
       return 1
@@ -160,29 +165,28 @@ load_doppler_cache() {
     declare -g DOPPLER_CACHE_PROJECT DOPPLER_CACHE_CONFIG
   fi
 
-  local json doppler_err jq_err
-  doppler_err=$(mktemp) || return 1
-  jq_err=$(mktemp) || { rm -f "$doppler_err"; return 1; }
+  # One stderr file, reused: the doppler and jq stages run one after the other.
+  local json parsed err
+  err=$(mktemp) || return 1
 
   if ! json=$(doppler secrets download \
       --no-file \
       --format json \
       --project "$project" \
-      --config "$config" 2>"$doppler_err"); then
+      --config "$config" 2>"$err"); then
     printf 'load_doppler_cache: doppler failed (%s/%s): %s\n' \
-      "$project" "$config" "$(<"$doppler_err")" >&2
-    rm -f "$doppler_err" "$jq_err"
+      "$project" "$config" "$(<"$err")" >&2
+    rm -f "$err"
     return 1
   fi
 
-  local parsed
-  if ! parsed=$(jq -r 'to_entries[] | [.key, (.value // "")] | @tsv' <<< "$json" 2>"$jq_err"); then
-    printf 'load_doppler_cache: jq parse failed: %s\n' "$(<"$jq_err")" >&2
-    rm -f "$doppler_err" "$jq_err"
+  if ! parsed=$(jq -r 'to_entries[] | [.key, (.value // "")] | @tsv' <<< "$json" 2>"$err"); then
+    printf 'load_doppler_cache: jq parse failed: %s\n' "$(<"$err")" >&2
+    rm -f "$err"
     return 1
   fi
 
-  rm -f "$doppler_err" "$jq_err"
+  rm -f "$err"
 
   # Guard: empty parse would wipe a good cache — bail before resetting.
   if [[ -z "${parsed//[[:space:]]/}" ]]; then
@@ -207,16 +211,6 @@ load_doppler_cache() {
   # Without this, the next reader's _doppler_ensure_cache reloads the defaults
   # over an explicit load (a `prd` cache silently became `dev`).
   _DOPPLER_LOAD_ATTEMPTED=1
-
-  _rebuild_doppler_all_secrets
-}
-
-# True in a shell without associative arrays (macOS /bin/bash 3.2): DOPPLER_CACHE
-# can't exist there, so readers fall back to _doppler_fetch_one. Never index
-# DOPPLER_CACHE when this is true — bash 3.2 would treat it as an indexed array
-# and evaluate the key as arithmetic.
-_doppler_no_cache() {
-  [ -n "${BASH_VERSION:-}" ] && [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]
 }
 
 # Fetch one key straight from Doppler (default project/config), for shells
@@ -228,10 +222,6 @@ _doppler_fetch_one() {
   doppler secrets get --plain \
     --project "$DEFAULT_PROJECT" --config "$DEFAULT_CONFIG" -- "$1" 2>/dev/null
 }
-
-# Bash 3.2 stub — real zsh version defined after the bash-exit guard below.
-# (bash parser can't handle ${(@k)...} syntax, even inside a function body.)
-_rebuild_doppler_all_secrets() { :; }
 
 # Populate DOPPLER_CACHE on first read instead of at shell start.
 #
@@ -315,12 +305,7 @@ doppler_get() {
 
 # Accepts the Doppler key name or its env-var alias, like doppler_get.
 doppler_cache_has() {
-  _doppler_ensure_cache
-  local key
-  key=$(_doppler_resolve_key "$1")
-
-  if { _doppler_no_cache && _doppler_fetch_one "$key" >/dev/null; } ||
-     { ! _doppler_no_cache && [[ -n "$key" && -n "${DOPPLER_CACHE[$key]+set}" ]]; }; then
+  if doppler_get "$1" >/dev/null 2>&1; then
     echo "found: $1"
   else
     echo "missing: $1"
@@ -328,8 +313,10 @@ doppler_cache_has() {
 }
 
 # UNSAFE: prints raw secret value — only use interactively for debugging
+# Accepts the Doppler key name or its env-var alias, like doppler_get.
 doppler_cache_debug() {
-  local key="$1"
+  local key
+  key=$(_doppler_resolve_key "$1")
 
   # Guard: only allow on interactive terminal to prevent accidental secret leakage
   if [[ ! -t 1 ]]; then
@@ -356,20 +343,10 @@ doppler_cache_debug() {
 unload_doppler_cache() {
   DOPPLER_CACHE=()
   unset DOPPLER_CACHE_PROJECT DOPPLER_CACHE_CONFIG
-  # Must mirror load_doppler_cache — otherwise _DOPPLER_ALL_SECRETS keeps the
-  # old key list and doppler_export_all warns once per stale key.
-  _rebuild_doppler_all_secrets
 }
-
 
 # zsh-only helpers live in shell/zsh/ — bash can't parse their syntax.
 # SHELL_DIR is always set: common.sh returns before sourcing this file without it.
 if [[ -n "${ZSH_VERSION:-}" ]] && [[ -f "$SHELL_DIR/zsh/doppler-secrets.zsh" ]]; then
   source "$SHELL_DIR/zsh/doppler-secrets.zsh"
 fi
-
-# No fetch at shell start. Every reader calls _doppler_ensure_cache first, so the
-# `doppler secrets download` happens on the first secret actually read and not at
-# all in a shell that reads none — which is most of them, every `zsh -c` in a
-# script included. See _doppler_ensure_cache for why nothing could be carried
-# across a process boundary to make the old eager load a one-time cost.

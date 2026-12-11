@@ -110,7 +110,6 @@ if [ -n "${ZSH_VERSION:-}" ]; then
     _DOPPLER_LOAD_ATTEMPTED=1
     typeset -A DOPPLER_CACHE
     DOPPLER_CACHE=(OBTOOL_API_KEY aliased PLAIN_KEY plain EMPTY_KEY "" DOPPLER_PROJECT meta)
-    _rebuild_doppler_all_secrets
     unset OTEL_API_KEY OBTOOL_API_KEY PLAIN_KEY EMPTY_KEY DOPPLER_PROJECT
     doppler_export_all 2>/dev/null; _rc=$?
     _check "doppler_export_all returns 0 despite skips" '[ "$_rc" -eq 0 ]'

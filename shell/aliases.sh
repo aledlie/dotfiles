@@ -1,22 +1,17 @@
 # Convenience aliases (LS_COLORS set in common.sh via dircolors)
 
 # ---------- eza / ls fallbacks ----------
+# l/ll/la expand through the ls alias (an alias's first word is itself
+# alias-expanded; ls inside its own alias is not, so no recursion).
 if command -v eza >/dev/null 2>&1; then
   alias ls='eza --icons --group-directories-first'
-  alias l='eza --icons --group-directories-first -lh'
-  alias ll='eza --icons --group-directories-first -lh'
-  alias la='eza --icons --group-directories-first -lha'
-  alias lt='eza --icons --group-directories-first --tree'
+  alias lt='ls --tree'
 else
   if command ls --color=auto -d . >/dev/null 2>&1; then
-    alias _plain_ls='ls --color=auto'
+    alias ls='ls --color=auto'
   else
-    alias _plain_ls='ls -G'
+    alias ls='ls -G'
   fi
-  alias ls='_plain_ls'
-  alias l='_plain_ls -lh'
-  alias ll='_plain_ls -lh'
-  alias la='_plain_ls -lha'
   # tree fallback: prefer tree, otherwise use find
   if command -v tree >/dev/null 2>&1; then
     alias lt='tree -C'
@@ -24,6 +19,9 @@ else
     alias lt='find . -print'
   fi
 fi
+alias l='ls -lh'
+alias ll='ls -lh'
+alias la='ls -lha'
 
 # ---------- bat / cat fallbacks ----------
 
@@ -64,17 +62,11 @@ else
     printf '%s\n' "fzf is not installed"
     return 1
   }
-
-  fe() {
-    printf '%s\n' "fzf is not installed"
-    return 1
-  }
+  fe() { fcd; }
 fi
 
 # Enable aliases to be sudo'ed
 alias sudo='sudo '
-
-# Python: defer to mise (shims set up in common.sh) instead of pinning a version.
 
 # Navigation
 alias ..='cd ..'
