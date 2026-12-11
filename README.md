@@ -103,7 +103,8 @@ git/                 gitconfig, vendored git-prompt.sh
 vim/                 vimrc, vim/ (plugins installed by vim-plug into vim/plugin/, gitignored)
 tmux/                tmux.conf
 tests/               test-*.sh
-docs/                DATA_FLOW.md, BACKLOG.md, changelog/
+docs/                DATA_FLOW.md, BACKLOG.md, CHANGELOG.md (index), changelog/<date>/,
+                     reviews/
 ```
 
 `symlinks.conf` lists every file that gets linked into `$HOME`. The prompt files are
@@ -131,7 +132,8 @@ timestamped copy of a file), `newbranch`, `git_current_branch`.
 ### Aliases
 
 - Directory jumps: `..`, `...`, `....`, `.....`
-- Network: `localip`, `flush` (DNS cache, macOS), `ips`
+- Network: `ips` (all addresses); on macOS `localip` / `ip` (en0 address) and
+  `flush` (DNS cache)
 - Platform-specific variants where macOS and Linux differ
 - Git aliases (`st`, `co`, `br`, `ci`, `lg`, …) are defined in `gitconfig`
 
@@ -161,8 +163,10 @@ to `OBTOOL_API_KEY`). The mappings live in `_DOPPLER_SECRET_ALIASES` in
 - **Recommended:** vim, tmux, and on macOS Homebrew. Homebrew is found at
   `/opt/homebrew`, `/usr/local` or `/home/linuxbrew/.linuxbrew`.
 - **Optional:** each one is used if it is installed and skipped if not
-  - Doppler CLI and `jq` for secrets. The bash helpers also need bash 4 or later.
+  - Doppler CLI and `jq` for secrets. The in-memory cache needs bash 4 or later;
+    on macOS's `/bin/bash` 3.2, `doppler_get` fetches each key from Doppler instead.
   - mise (Node, Python and other language runtimes), direnv, zoxide, fzf (0.48 or later)
+  - eza, used for `ls`, `l`, `ll`, `la` and `lt` when installed (otherwise plain `ls`)
   - GNU coreutils, for colored `ls` on macOS
   - On Linux, a clipboard tool for tmux copy mode: wl-copy (Wayland), xclip or
     xsel. Without one, tmux still sends the copy to the terminal (OSC 52).

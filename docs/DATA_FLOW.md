@@ -50,8 +50,10 @@ fetches the default project/config into the in-memory `DOPPLER_CACHE`, and later
 reads hit that cache. Secrets are never written to disk or committed.
 No secret is exported at shell start. A tool that needs one in its environment
 gets it for one run: `with_secrets VAR[=KEY] -- cmd` (zsh) exports inside a
-subshell and leaves a missing or empty secret unset; `claude` is wrapped the same
-way for the github MCP plugin's `GITHUB_PERSONAL_ACCESS_TOKEN`.
+subshell and leaves a missing or empty secret unset. The `claude()` wrapper
+(shell/claude.sh) works the same way: it passes the github MCP plugin's
+`GITHUB_PERSONAL_ACCESS_TOKEN` (Doppler's `GITHUB_TOKEN`, else `gh auth token`),
+plus the `OTEL_EXPORTER_OTLP_*` and `META_EVAL_*` settings, to that one process.
 (`load_doppler_cache` needs bash 4+ for associative arrays. On macOS's
 `/bin/bash` 3.2 there is no cache: `doppler_get` and `doppler_cache_has` run
 `doppler secrets get` for each key instead, one network call per read.)
@@ -138,13 +140,15 @@ Terminal starts → exec zsh
   │
   ├─ .zshrc (interactive shells only)
   │  │
-  │  ├─ Zsh options (AUTO_CD, CORRECT, AUTO_LIST, HIST_*, etc.)
+  │  ├─ Zsh options (AUTO_CD, CORRECT, AUTO_LIST, HIST_*, etc.), HISTFILE,
+  │  │    mail check off
+  │  ├─ Add ~/.local/share/zsh/site-functions to fpath (before compinit)
   │  ├─ Setup completions (compinit; full audit at most once per 24h)
   │  ├─ Source dart-cli-completion
   │  ├─ Source $SHELL_DIR/zsh/prompt.zsh (custom prompt with git info; from repo)
   │  ├─ typeset -U path (dedupe PATH)
   │  ├─ zoxide / fzf init (cached), mise activate
-  │  └─ Add ~/.local/share/zsh/site-functions to fpath (sentry completion)
+  │  └─ sentry completion: guarded compdef (compinit -C misses a new _sentry)
   │
   └─ Shell ready
 ```
@@ -169,7 +173,7 @@ Terminal starts → exec bash -l
   │  ├─ source shell/common.sh   (same as Zsh common.sh setup above; must
   │  │                            precede prompt.bash, which uses its _dotfiles_cache)
   │  ├─ Source $SHELL_DIR/bash/prompt.bash (custom prompt; from repo)
-  │  ├─ eval "$(fzf --bash)" (fuzzy finder)
+  │  ├─ fzf key bindings (`fzf --bash`, cached with _dotfiles_cache)
   │  └─ eval "$(mise activate bash)" (real tool dirs ahead of the shims)
   │
   └─ Shell ready
@@ -179,5 +183,5 @@ Terminal starts → exec bash -l
 - **No generated files:** Both shells bootstrap from their symlinked repo files (`shell/zsh/zshenv`, `shell/bash/bashrc`); install.sh only creates symlinks
 - **Zsh:** PATH, exports and Doppler helpers available everywhere (scripts, cron, login, interactive) via `.zshenv`; aliases, shell functions and tool hooks only in interactive or login shells, so they never change what a command means inside a script
 - **Bash:** Bootstrap lives in `.bashrc`; login shells pick it up because `.bash_profile` sources `.bashrc`. Non-interactive non-login bash still needs separate sourcing
-- **Runtime values:** `$PLATFORM` (set by common.sh) and everything using `$HOME`/`$USER` are computed on each shell start, never baked in; machine arch/OS detection lives in install.sh (install-time only)
+- **Runtime values:** `$PLATFORM` (set by common.sh) and everything using `$HOME`/`$USER` are computed on each shell start, never baked in; install.sh's arch/OS detection only feeds its startup log
 - **File guards:** All sourcing operations check file existence before loading, preventing errors during fresh installs
