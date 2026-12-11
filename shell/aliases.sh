@@ -93,7 +93,7 @@ alias cdcode='cd "$CODE_DIR"'
 alias h="history"
 
 # Common project paths
-# (named cdjobs, not jobs — `jobs` would shadow the job-control builtin)
+# TODO: fix
 alias cdjobs='cd "$CODE_DIR/jobs"'
 alias integrity-ai='cd "$CODE_DIR/is-public-sites/IntegrityLandingPage"'
 alias obtool='cd "$CODE_DIR/observability-toolkit"'
@@ -117,6 +117,8 @@ alias timer='echo "Timer started. Stop with Ctrl-D." && date && time cat && date
 alias reload='exec "$SHELL" -l'
 # URL-encode strings (python)
 alias urlencode='python3 -c "import sys, urllib.parse; print(urllib.parse.quote_plus(sys.argv[1]))"'
+# get machine's ip address
+alias ip="ipconfig getifaddr en0"
 
 GET()     { lwp-request -m GET     "$@"; }
 HEAD()    { lwp-request -m HEAD    "$@"; }
