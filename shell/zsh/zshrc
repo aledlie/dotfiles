@@ -1,10 +1,10 @@
 # Zsh-specific settings
-setopt AUTO_CD              # cd by typing directory name if it's not a command
-setopt AUTO_LIST            # automatically list choices on ambiguous completion
-setopt AUTO_MENU            # automatically use menu completion
-setopt ALWAYS_TO_END        # move cursor to end if word had one match
-setopt CORRECT              # autocorrect commands
-setopt HIST_VERIFY          # show command with history expansion to user before running it
+setopt AUTO_CD                      # cd by typing directory name if it's not a command
+setopt AUTO_LIST                    # automatically list choices on ambiguous completion
+setopt AUTO_MENU                    # automatically use menu completion
+setopt ALWAYS_TO_END                # move cursor to end if word had one match
+setopt CORRECT                      # autocorrect commands
+setopt HIST_VERIFY                  # show command with history expansion to user before running it
 setopt HIST_EXPIRE_DUPS_FIRST
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_FIND_NO_DUPS
@@ -34,51 +34,17 @@ autoload -Uz compinit
     compinit -C
   fi
 }
-
+## Completion scripts setup. Remove the following line to uninstall
+[[ -f "$HOME/.dart-cli-completion/zsh-config.zsh" ]] && builtin source "$HOME/.dart-cli-completion/zsh-config.zsh" || true
 # Case insensitive completion
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 
-## [Completion]
-## Completion scripts setup. Remove the following line to uninstall
-[[ -f "$HOME/.dart-cli-completion/zsh-config.zsh" ]] && builtin source "$HOME/.dart-cli-completion/zsh-config.zsh" || true
-## [/Completion]
-
-# Load zsh prompt customization (from the repo, matching bashrc)
+# Load zsh prompt customization
 [[ -f "$SHELL_DIR/zsh/prompt.zsh" ]] && source "$SHELL_DIR/zsh/prompt.zsh"
 
-# Secrets are NOT exported here. An export in zshrc reaches every process this
-# shell starts (and forces a Doppler fetch at every shell start); instead each
-# tool that needs one gets it for that one run via `with_secrets`
-# (shell/zsh/doppler-secrets.zsh):
-#   with_secrets HF_TOKEN -- python script.py
-#   with_secrets AGENTMAIL_API_KEY -- <tool>
-#   with_secrets LLM_JUDGE_ANTHROPIC_KEY XAI_API_KEY -- <judge run>
-# LLM_JUDGE_ANTHROPIC_KEY is deliberately never ANTHROPIC_API_KEY: Claude Code
-# reads that name and would switch off its subscription login onto API billing.
-# Hooks never need these: CLAUDE_CODE_SUBPROCESS_ENV_SCRUB strips credentials
-# from them, and the detached judge resolves its keys from Doppler
-# (~/.claude/README.md § Hook environment).
 
-# claude() and its Claude-only settings (GitHub token, OTEL exporter, META_EVAL)
-# live in shell/claude.sh, shared with bash and sourced by common.sh.
-
-# Keep $path unique. zsh ties it to $PATH and, on a duplicate, keeps the FIRST
-# occurrence — so this both dedupes and preserves priority. It is a safety net,
-# not the mechanism: _path_prepend still removes before prepending, because
-# common.sh is shared with bash, which has no equivalent. Applies to everything
-# added after this point too, including mise activate below.
+# Keep $path unique
 typeset -U path
-
-# PATH repair moved to zsh/zprofile — path_helper only runs for login shells, so
-# that is where the damage happens and the first place that can undo it.
-#
-# The python-shims re-hoist that used to sit here went with it, and is not
-# replaced: _dotfiles_hoist_path already puts the mise shims at the front.
-
-# No direnv hook here: common.sh already installs it for whichever shell is
-# running. direnv guards against double registration, so the second eval only
-# ever cost an extra subprocess per shell start — but it read as though one of
-# the two were load-bearing.
 
 # ---------- interactive tool hooks ----------
 # zoxide and fzf init code, cached by common.sh's _dotfiles_cache (kept defined,
@@ -107,3 +73,11 @@ if [[ -r $HOME/.local/share/zsh/site-functions/_sentry ]]; then
   autoload -Uz _sentry
   compdef _sentry sentry
 fi
+
+# useful plugins
+plugins=(
+git
+zsh-completions
+zsh-autosuggestions
+zsh-syntax-highlighting
+)
