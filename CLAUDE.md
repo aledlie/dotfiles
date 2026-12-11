@@ -22,7 +22,8 @@ symlinks.conf        # Manifest: repo source → $HOME target (shared by install
 shell/zsh/zshenv     # Entry point for zsh — resolves DOTFILES_DIR via :A symlink trick
 shell/zsh/zshrc      # Interactive zsh — sources prompt.zsh, completions, mise activate
 shell/bash/bashrc    # Entry point for bash — sets DOTFILES_DIR, sources common.sh
-shell/common.sh      # Load mode, local.sh, aliases/doppler/otel/functions, platform, PATH, tool hooks
+shell/common.sh      # Load mode, local.sh, platform/env, PATH, doppler/otel; then (full mode only)
+                     # functions/aliases, git-prompt, dircolors, direnv, claude.sh, hourly refreshes
 shell/otel.sh        # OTEL defaults; OTEL_EXPORTER_OTLP_* set but NOT exported (sourced from common.sh)
 shell/claude.sh      # claude() wrapper (bash+zsh): token, OTEL_EXPORTER_*, META_EVAL_* for claude only
 shell/aliases.sh     # All shell aliases
@@ -33,7 +34,7 @@ git/{gitconfig,git-prompt.sh}   # gitconfig symlinks; git-prompt.sh sourced by c
 vim/{vimrc,vim/}     # → ~/.vimrc, ~/.vim; vim/plugin/ is gitignored (vim-plug)
 tmux/tmux.conf       # → ~/.tmux.conf
 tests/test-*.sh      # Suite run by make test-suite
-docs/                # DATA_FLOW.md, BACKLOG.md, versioned changelog/<date>/
+docs/                # DATA_FLOW.md, BACKLOG.md, CHANGELOG.md index, changelog/<date>/, reviews/
 ```
 
 ## Data Flow
@@ -70,12 +71,13 @@ startup, and runtime secret access. Conventions that follow from it are below.
   network: zshenv runs it for every zsh script. Hourly refreshes are called from there.
 - `_dotfiles_cache` and `_dotfiles_expired` stay defined after startup, so `source ~/.zshrc` works.
 - Generated caches live outside the repo in `$DOTFILES_CACHE_DIR`
-  (`~/.cache/dotfiles`): `dircolors.sh`, `direnv-hook.*.sh`, tput colors. Regenerated
+  (`~/.cache/dotfiles`): `dircolors.sh`, `direnv-hook.*.sh`, `zoxide-init.zsh`,
+  `fzf-init.{zsh,bash}`, tput colors. Regenerated
   when the source file is newer — stale-cache bugs look like stale shell config.
   `doppler-projects.txt` (the `DOPPLER_PROJECT_*` list) lives there too, but is
   refreshed in the background when over an hour old.
 - `vim/plugin/` is gitignored and managed solely by vim-plug (`plug#begin` points at it).
-  A fresh clone has no plugins until `:PlugInstall`.
+  A fresh clone has none; vimrc's `VimEnter` autocmd runs `PlugInstall --sync` when any is missing.
 
 ## Testing
 
