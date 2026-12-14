@@ -138,10 +138,7 @@ unset _direnv_shell _direnv_bin
 
 [ -f "$SHELL_DIR/claude.sh" ] && . "$SHELL_DIR/claude.sh"
 
-# Hourly background refreshes (network): never in scripts. Guarded like the
+# Hourly background refresh (network): never in scripts. Guarded like the
 # `[ -f ]` sources above, so a missing file costs no startup error; `if`, not
 # `&&`, so a missing one leaves this file's exit status 0.
 if command -v _doppler_refresh_projects >/dev/null 2>&1; then _doppler_refresh_projects; fi
-case $- in
-  *i*) if command -v _otel_sync_obtool_key >/dev/null 2>&1; then _otel_sync_obtool_key; fi ;;
-esac
