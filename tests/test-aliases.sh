@@ -94,7 +94,7 @@ SCRIPT
   output=$(ALIAS_CHECK="$alias_check_cmd" run_timeout "$TIMEOUT" env \
     -u META_EVAL_JUDGE_MODELS -u META_EVAL_SAMPLE_RATE \
     -u OTEL_EXPORTER_OTLP_PROTOCOL -u OTEL_EXPORTER_OTLP_COMPRESSION \
-    -u OTEL_EXPORTER_OTLP_TIMEOUT -u OTEL_EXPORTER_OTLP_ENDPOINT \
+    -u OTEL_EXPORTER_OTLP_TIMEOUT \
     "$sh" "$tmpfile" </dev/null 2>/dev/null) || true
   rm -f "$tmpfile"
 

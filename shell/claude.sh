@@ -32,7 +32,7 @@ claude() {
   (
     [ -n "$_gh_token" ] && export GITHUB_PERSONAL_ACCESS_TOKEN="$_gh_token"
     for _v in OTEL_EXPORTER_OTLP_PROTOCOL OTEL_EXPORTER_OTLP_COMPRESSION \
-              OTEL_EXPORTER_OTLP_TIMEOUT OTEL_EXPORTER_OTLP_ENDPOINT \
+              OTEL_EXPORTER_OTLP_TIMEOUT \
               META_EVAL_JUDGE_MODELS META_EVAL_SAMPLE_RATE; do
       # shellcheck disable=SC2163 # exports the variable named by $_v
       eval "[ -n \"\${$_v:-}\" ]" && export "$_v"
