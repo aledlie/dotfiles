@@ -68,6 +68,8 @@ _dotfiles_hoist_path() {
     _path_prepend "$HOMEBREW_PREFIX/sbin"
     _path_prepend "$HOMEBREW_PREFIX/bin"
   fi
+  # OrbStack's docker, docker-compose and kubectl, ahead of Homebrew's docker.
+  _path_prepend /Applications/OrbStack.app/Contents/MacOS/xbin
   # For shells that never run `mise activate`.
   _path_prepend "$_dotfiles_mise_dir/shims"
 }
